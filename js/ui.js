@@ -175,8 +175,8 @@
       }
       var pct = Math.round((v / max) * 100);
       var valText = opts.formatFn ? opts.formatFn(v, r) : H.fmt(v);
-      return '<div class="bar-row" title="' + esc(labelFn(r) + ': ' + valText + (r.campaign ? ' — حملة: ' + r.campaign : '')) + '">' +
-        '<span>' + esc(labelFn(r)) + (isPeak ? ' <span class="badge ok">ذروة</span>' : '') + '</span>' +
+      return '<div class="bar-row" title="' + esc(labelFn(r) + ': ' + valText + (r.campaign ? ' — حملة: ' + r.campaign : '') + (isIncomplete ? ' — اليوم لم يكتمل بعد، الأرقام حتى الآن' : '')) + '">' +
+        '<span>' + esc(labelFn(r)) + (isPeak ? ' <span class="badge ok">ذروة</span>' : '') + (isIncomplete ? ' <span class="muted">(اليوم حتى الآن)</span>' : '') + '</span>' +
         '<div class="bar-track"><div class="bar-fill' + (isPeak ? ' peak' : '') + '" style="width:' + pct + '%"></div></div>' +
         '<span class="bar-val">' + esc(valText) + '</span></div>';
     }).join('') + '</div>';

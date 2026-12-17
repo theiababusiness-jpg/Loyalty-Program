@@ -22,7 +22,7 @@
       }).join('<div style="height:10px"></div>');
       v.innerHTML = '<div class="grid" style="grid-template-columns:1fr">' + items + '</div>' +
         '<div class="row" style="margin-top:14px"><button class="btn ghost small" data-action="logout">تسجيل الخروج</button>' +
-        '<a class="btn ghost small" href="/" data-route="/">كل البوابات</a></div>';
+        '<a class="btn ghost small" href="/" data-route="/">الصفحة الرئيسية</a></div>';
       return;
     }
 
@@ -168,7 +168,7 @@
         '<button class="btn small" type="submit">حفظ الاسم</button></form>' +
         '<div class="divider"></div><div class="row">' +
         '<button class="btn ghost small" data-action="logout">تسجيل الخروج</button>' +
-        '<a class="btn ghost small" href="/" data-route="/">كل البوابات</a></div></div>';
+        '<a class="btn ghost small" href="/" data-route="/">الصفحة الرئيسية</a></div></div>';
       $('#profileForm').addEventListener('submit', async function (e) {
         e.preventDefault();
         var r = await H.guard(function () { return H.apiPatch('/api/customer/profile', { name: e.target.name.value }); }, 'حُدّث اسمك');

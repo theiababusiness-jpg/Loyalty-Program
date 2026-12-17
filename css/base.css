@@ -115,3 +115,27 @@ body.dark .badge.flatb{background:#1e293b; color:var(--muted)}
 .modal h3{margin-top:0}
 .modal-actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:16px}
 .modal-actions .btn{flex:1}
+
+/* صفحة تسجيل الدخول: رمادي محايد كامل (يُفعَّل بكلاس login-gray على body) */
+body.login-gray{
+  --brand:#525252; --brand2:#a3a3a3; --bg:#d4d4d4; --surface:#ececec;
+  --text:#171717; --muted:#5c5c5c; --border:#bdbdbd;
+  background:#d4d4d4;
+}
+body.login-gray .card{background:rgba(240,240,240,.92); border-color:#cfcfcf}
+body.login-gray .portal-card{background:#e3e3e3}
+body.login-gray .portal-card:hover{border-color:#525252}
+body.login-gray input,body.login-gray select,body.login-gray textarea{background:#fafafa; color:#171717}
+body.login-gray .btn{background:#525252}
+body.login-gray .brand{color:#404040}
+body.login-gray .logo{background:#525252}
+body.login-gray .badge.flatb{background:#dcdcdc; color:#5c5c5c}
+body.login-gray .btn.ghost{background:#e7e7e7; color:#262626; border-color:#b5b5b5}
+body.login-gray .btn.ghost:hover{border-color:#525252}
+body.login-gray label{color:#3d3d3d; font-weight:600}
+body.login-gray input{min-height:44px}
+body.login-gray .login-sub{margin:0 0 14px}
+body.login-gray .demo-box{border:1px dashed #a3a3a3; background:rgba(255,255,255,.45); border-radius:10px; padding:10px 12px; font-size:13px; margin-top:14px; color:#262626}
+body.login-gray .login-error{background:#fef2f2; border:1px solid #fca5a5; color:#991b1b; border-radius:10px; padding:10px 12px; margin-top:12px; font-weight:600}
+body.login-gray .otp-code-box{display:block; background:#fff; border:1px dashed #a3a3a3; border-radius:10px; padding:10px; text-align:center; margin-top:10px; font-size:15px}
+body.login-gray .otp-code-box b{font-size:19px; letter-spacing:2px}

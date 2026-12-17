@@ -157,6 +157,14 @@ def main():
     # تقرير مع مقارنة الفترات والبيانات اليومية والتوقعات
     _, report = call(conn, "GET", "/api/reports", token=mtoken, query="range=30")
     assert report["report"]["sales"] > 0, report
+
+    # الدخول الموحّد من الرابط الرئيسي الوحيد: الدور من الحساب نفسه
+    _, auto_eng = call(conn, "POST", "/api/auth/login",
+                       {"portal": "auto", "email": "engineer@loyalty.local", "password": "123456"})
+    assert auto_eng["me"]["kind"] == "engineer", auto_eng
+    _, auto_mgr = call(conn, "POST", "/api/auth/login",
+                       {"portal": "auto", "email": "manager@loyalty.local", "password": "123456"})
+    assert auto_mgr["me"]["kind"] == "manager", auto_mgr
     assert "deltas" in report["report"] and report["report"]["deltas"] is not None, report
     assert any(d["isToday"] for d in report["report"]["dailySales"]), report
 

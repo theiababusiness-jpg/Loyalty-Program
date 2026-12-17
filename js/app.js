@@ -97,8 +97,7 @@
       '<div class="side-user"><span class="avatar">' + esc(meInitial) + '</span>' +
       '<span><div class="u-name">' + esc(meName) + '</div><div class="u-role">' + esc(meRole) + '</div></span></div>' +
       '<div class="row" style="margin-top:10px;gap:6px">' +
-      '<button class="btn ghost small grow" data-action="logout">تسجيل الخروج</button>' +
-      '<a class="btn ghost small" href="/" data-route="/" title="الانتقال لبوابة أخرى">البوابات</a></div>';
+      '<button class="btn ghost small grow" data-action="logout">تسجيل الخروج</button></div>';
 
     var bn = $('#bottomnav');
     if (portal === 'customer') {
@@ -120,8 +119,7 @@
         }).join('') + '</select>';
     }
     var subtitle = SUBTITLES[portal] && SUBTITLES[portal][H.ui.view] ? SUBTITLES[portal][H.ui.view] : '';
-    var routeChip = '<span class="badge flatb" dir="ltr">' + esc(H.portalUrl(portal, H.ui.view)) + '</span>';
-    $('#topbar').innerHTML = '<div><div class="row" style="gap:8px"><h1>' + esc(title || '') + '</h1>' + routeChip + '</div>' +
+    $('#topbar').innerHTML = '<div><h1>' + esc(title || '') + '</h1>' +
       (subtitle ? '<div class="muted page-sub">' + esc(subtitle) + '</div>' : '') + '</div>' +
       '<span class="grow"></span>' + extraTop;
   }
@@ -174,6 +172,7 @@
     $('#loginWrap').style.display = 'none';
     $('#app').style.display = 'grid';
     document.body.classList.toggle('customer', portal === 'customer');
+    document.body.classList.remove('login-gray');
 
     var validViews = (H.NAV[portal] || []).map(function (n) { return n[0]; });
     var targetView = (opts.view && validViews.indexOf(opts.view) !== -1) ? opts.view : H.NAV[portal][0][0];

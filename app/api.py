@@ -5,6 +5,7 @@
 وكل استعلامات النشاط مقيدة بـ tenant_id الجلسة (المهندس وحده يعبر الأنشطة).
 """
 import json
+import os
 import re
 from datetime import timedelta
 from urllib.parse import parse_qs
@@ -209,12 +210,14 @@ def dispatch(conn, method, path, query_string, headers, body):
         user = conn.execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
         if user is None or not security.verify_password(password, user["pass_hash"]):
             err(401, "بيانات الدخول غير صحيحة")
-        if portal == "engineer":
-            if user["role"] != "engineer":
-                err(403, "هذا الحساب ليس حساب الإدارة العليا")
-        else:
-            if user["role"] == "engineer":
-                err(403, "حساب المهندس يدخل من بوابة الإدارة العليا")
+        # بوابات مباشرة (engineer/manager) تفرض النوع كما قبل؛
+        # والدخول الموحّد (portal=auto من الرابط الرئيسي الوحيد) يحدد النوع من الحساب نفسه
+        is_engineer_account = user["role"] == "engineer"
+        if portal == "engineer" and not is_engineer_account:
+            err(403, "هذا الحساب ليس حساب الإدارة العليا")
+        if portal == "manager" and is_engineer_account:
+            err(403, "حساب المهندس يدخل من بوابة الإدارة العليا")
+        if not is_engineer_account:
             if not user["active"]:
                 err(403, "حسابك معطّل من الإدارة العليا")
             tenant_row = engine.get_tenant(conn, user["tenant_id"])
@@ -248,12 +251,14 @@ def dispatch(conn, method, path, query_string, headers, body):
                 "INSERT INTO otps(phone,code,expires_at,attempts,used,created_at) VALUES(?,?,?,?,0,?)",
                 (phone, code, (now_dt() + timedelta(minutes=5)).isoformat(timespec="seconds"), 0, now_iso()),
             )
-        # وضع تجريبي محلي: يُعرض الرمز للمعاينة. في الإنتاج يُرسل SMS ولا يُعاد أبداً.
+        # وضع تجريبي محلي فقط: يُعرض الرمز عند HS_SHOW_DEMO_OTP=1 (الافتراضي محلياً).
+        # على خادم عام يُضبط =0 في systemd فلا يُعاد الرمز أبداً ويصل SMS فقط.
+        show_demo = os.environ.get("HS_SHOW_DEMO_OTP", "1") == "1"
         return 200, {
             "ok": True,
-            "demoCode": code,
+            "demoCode": code if show_demo else None,
             "expiresInSec": 300,
-            "memberships": memberships,
+            "memberships": memberships if show_demo else [],
         }
 
     if parts == ["api", "auth", "otp", "verify"] and method == "POST":

@@ -877,7 +877,8 @@ def _pct_delta(cur, prev):
         return None
     cur_f, prev_f = float(cur or 0), float(prev or 0)
     if prev_f == 0:
-        return 100.0 if cur_f > 0 else 0.0
+        # لا أساس للمقارنة (المهارة 5): لا تعرض +100% مضللة عند غياب الفترة السابقة
+        return None
     return round(((cur_f - prev_f) / prev_f) * 100.0, 1)
 
 
@@ -1021,13 +1022,21 @@ def report_data(conn, tenant_row, range_key="30"):
     insights = []
     if prev is not None and (cur["sales"] > 0 or prev["sales"] > 0):
         d_sales = deltas["sales"]
-        direction = "ارتفعت" if d_sales >= 0 else "تراجعت"
-        insights.append({
-            "kind": "ok" if d_sales > 0 else ("bad" if d_sales < 0 else "neutral"),
-            "text": "مبيعات الولاء {} بنسبة {}% مقارنة بالفترة السابقة (من {} إلى {})".format(
-                direction, abs(d_sales), clean_number(prev["sales"]), clean_number(cur["sales"])
-            ),
-        })
+        if d_sales is None:
+            insights.append({
+                "kind": "neutral",
+                "text": "لا توجد مبيعات في الفترة السابقة للمقارنة — مبيعات الفترة الحالية {} خلال {} يوماً".format(
+                    clean_number(cur["sales"]), days_count
+                ),
+            })
+        else:
+            direction = "ارتفعت" if d_sales >= 0 else "تراجعت"
+            insights.append({
+                "kind": "ok" if d_sales > 0 else ("bad" if d_sales < 0 else "neutral"),
+                "text": "مبيعات الولاء {} بنسبة {}% مقارنة بالفترة السابقة (من {} إلى {})".format(
+                    direction, abs(d_sales), clean_number(prev["sales"]), clean_number(cur["sales"])
+                ),
+            })
     if spike_note:
         insights.append({
             "kind": "info",
@@ -1110,11 +1119,13 @@ def answer_analytics_question(conn, tenant_row, question):
     if any(w in ql for w in ("قفز", "ارتف", "انخف", "ليش", "لماذا", "سبب", "ذرو", "أعلى")):
         sp = rep.get("spikeNote")
         d_txt = ""
-        if rep.get("deltas"):
+        if rep.get("deltas") and rep["deltas"].get("sales") is not None:
             d = rep["deltas"]["sales"]
             d_txt = "مبيعات آخر 30 يوماً تغيّرت بنسبة {}% (من {} {} إلى {} {}). ".format(
                 ("+" + str(d) if d > 0 else str(d)), rep["prev"]["sales"], cur, rep["sales"], cur
             )
+        elif rep.get("prev"):
+            d_txt = "لا توجد فترة سابقة كافية للمقارنة (مبيعات الفترة السابقة صفر). "
         if sp:
             d_txt += "أبرز قفزة كانت يوم {} بمبلغ {} {} (+{}% فوق المتوسط {}) — {}.".format(
                 sp["date"], sp["sales"], cur, sp["pctAbove"], sp["avg"], sp["reason"]
@@ -1161,7 +1172,7 @@ def answer_analytics_question(conn, tenant_row, question):
 
     if not answers:
         d_s = ""
-        if rep.get("deltas"):
+        if rep.get("deltas") and rep["deltas"].get("sales") is not None:
             d_s = " (تغيّر {:+}% عن الـ 30 يوماً السابقة)".format(rep["deltas"]["sales"])
         answers.append({
             "title": "ملخص النشاط لآخر 30 يوماً",
