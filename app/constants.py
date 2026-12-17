@@ -6,6 +6,7 @@ SERVICES = {
     "stamps": "نظام الأختام",
     "rewards": "الجوائز",
     "tiers": "مستويات العضوية",
+    "campaigns": "الحملات الترويجية",
     "customer_app": "تطبيق العميل",
     "notifications": "الإشعارات",
     "import": "استيراد العملاء",

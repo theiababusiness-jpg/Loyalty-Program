@@ -216,6 +216,19 @@ def main():
                       {"phone": "0555000102", "password": "newpass99"})
     assert relogin["me"]["customer"]["id"] == claimed["me"]["customer"]["id"], relogin
 
+    # خدمة الحملات قابلة للإيقاف من الإدارة العليا: تُرفض واجهاتها وتختفي مكافأتها من الاحتساب
+    assert call(conn, "GET", "/api/campaigns", token=mtoken)[1]["items"], "no campaigns seeded"
+    call(conn, "PATCH", "/api/tenants/1/services", {"key": "campaigns", "value": False}, token=etoken)
+    expect_error(lambda: call(conn, "GET", "/api/campaigns", token=mtoken), 403)
+    _, preview_off = call(conn, "POST", "/api/operations/preview",
+                          {"customerId": 1, "amount": 100}, token=mtoken)
+    # نسبة الاختبار المعدّلة سابقاً 5% × مستوى ذهبي 1.25 = 6.25 دون حملة
+    assert preview_off["points"] == 6 and not preview_off["campaign"], preview_off
+    call(conn, "PATCH", "/api/tenants/1/services", {"key": "campaigns", "value": True}, token=etoken)
+    _, preview_on = call(conn, "POST", "/api/operations/preview",
+                         {"customerId": 1, "amount": 100}, token=mtoken)
+    assert preview_on["points"] == 9 and preview_on["campaign"], preview_on
+
     # تصدير واستيراد نسخة احتياطية يحافظ على code_prefix
     _, exported = call(conn, "GET", "/api/backup/export", token=etoken)
     assert "code_prefix" in exported["tables"]["tenants"][0], exported["tables"]["tenants"][0]

@@ -70,7 +70,7 @@
       }
       tierHtml += '</div>';
 
-      var expiryNote = cust.expiringSoon > 0
+      var expiryNote = tenantNow.services.points && cust.expiringSoon > 0
         ? '<div class="card" style="border-inline-start:4px solid var(--warn)"><b>تنبيه انتهاء قريب:</b> تنتهي ' + H.fmt(cust.expiringSoon) + ' نقطة خلال 30 يوماً' +
           (cust.nextExpiryAt ? ' (الأقرب: ' + esc(H.dateAr(cust.nextExpiryAt)) + ')' : '') + '</div>'
         : '';
@@ -82,8 +82,8 @@
             '<a class="btn small" href="' + H.portalUrl('customer', 'card') + '" data-route="' + H.portalUrl('customer', 'card') + '">بطاقة QR والباركود</a></div>' +
             '<div class="value">' + H.fmt(cust.points) + ' <span class="muted" style="font-size:17px;font-weight:500">نقطة</span></div>' +
             '<div class="metric-foot"><span class="muted">تساوي ' + H.money(cust.points * tenantNow.points.value, tenantNow) + ' • قيمة النقطة ' + H.money(tenantNow.points.value, tenantNow) + '</span></div></div>'
-          : '<div class="card empty">نظام النقاط موقوف من الإدارة</div>') +
-        campHtml + expiryNote + stampsHtml + tierHtml + batchesHtml + '</div>';
+          : '') +
+        campHtml + expiryNote + stampsHtml + (tenantNow.services.tiers ? tierHtml : '') + batchesHtml + '</div>';
       return;
     }
 
@@ -92,7 +92,7 @@
       var rdata = await H.apiGet('/api/customer/rewards');
       var reds = await H.apiGet('/api/customer/redemptions');
       H._custRedemptions = reds.items;
-      var rows = rdata.items.map(function (r) {
+      var rows = rdata.items.filter(function (r) { return r.serviceOn; }).map(function (r) {
         var serviceOff = !r.serviceOn;
         var out = r.stock !== null && r.stock <= 0;
         var missingTxt = r.afford ? 'متاحة الآن' : 'ينقصك ' + H.fmt(r.missing) + (r.mode === 'points' ? ' نقطة' : ' ختم');
@@ -111,7 +111,7 @@
           H.redemptionBadge(r.status, r.expiresAt) + '</span></div>';
       }).join('');
       v.innerHTML = '<div class="card"><h3 style="margin-top:0">الجوائز المتاحة</h3>' +
-        (rdata.items.length ? rows : H.empty('لا جوائز متاحة')) +
+        (rows ? rows : H.empty('لا جوائز متاحة')) +
         '</div><div class="card mt"><h3 style="margin-top:0">مكافآتي وقسائم QR</h3>' +
         (myCodes || H.empty('لم تستبدل بعد — اعرض رمز QR أو الباركود على الموظف في المحل لتفعيله')) + '</div>';
       return;

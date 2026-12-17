@@ -49,13 +49,11 @@
       var rememberedPhone = localStorage.getItem('hs_remember_phone') || '';
       shellLogin(
         '<div class="brand"><span class="logo">و</span>تطبيق العميل</div><h1>دخول العميل</h1>' +
-        '<p class="muted login-sub">سجّل برقم جوالك وكلمة المرور. أول مرة هنا؟ أنشئ حساباً جديداً، أو فعّل كلمة المرور لحسابك القائم برقم عضويتك.</p>' +
-        '<div class="seg" style="margin-bottom:14px">' +
-        '<button type="button" id="tabLoginBtn" data-action="cust-tab" data-tab="login">تسجيل الدخول</button>' +
-        '<button type="button" id="tabRegBtn" data-action="cust-tab" data-tab="register">حساب جديد</button></div>' +
+        '<p class="muted login-sub">سجّل برقم جوالك وكلمة المرور. أول مرة؟ فعّل كلمة المرور لحسابك القائم برقم عضويتك.</p>' +
+        '' +
         /* دخول برقم الجوال + كلمة المرور */
         '<form id="custLoginForm"><label>رقم الجوال</label>' +
-        '<input id="custPhone" value="' + esc(rememberedPhone) + '" placeholder="05xxxxxxxx" required inputmode="tel" autocomplete="username" dir="ltr" style="text-align:left">' +
+        '<input id="custPhone" value="' + esc(rememberedPhone) + '" placeholder="05xxxxxxxx" required inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:left">' +
         '<div style="height:11px"></div><label>كلمة المرور</label>' +
         '<div class="row" style="flex-wrap:nowrap"><input id="custPass" type="password" required autocomplete="current-password" class="grow" placeholder="كلمة المرور">' +
         '<button type="button" class="btn ghost small" data-action="toggle-pass2" data-target="custPass">إظهار</button></div>' +
@@ -63,14 +61,14 @@
         '<label for="rememberMe" style="margin:0;display:inline">تذكّرني على هذا الجهاز — ملء تلقائي للجوال وجلسة أطول (30 يوماً)</label></div>' +
         '<div id="custError" class="login-error hidden" role="alert"></div>' +
         '<div style="height:14px"></div><button class="btn btn-block" type="submit">تسجيل الدخول</button>' +
-        '<div class="row row-between" style="margin-top:10px">' +
-        '<button type="button" class="btn ghost small" data-action="cust-show-claim">أول مرة؟ فعّل كلمة المرور برقم العضوية</button>' +
-        '<button type="button" class="btn ghost small" data-action="cust-show-otp">الدخول برمز SMS بدلاً من ذلك</button></div></form>' +
+        '<div style="margin-top:10px"><button type="button" class="btn ghost small" data-action="cust-show-claim">أول مرة؟ فعّل كلمة المرور برقم العضوية</button></div></form>' +
         /* تفعيل كلمة المرور لأول مرة برقم العضوية */
         '<form id="setPassForm" class="hidden">' +
         '<p class="muted login-sub">أدخل رقم جوالك ورقم عضويتك كما في بطاقتك (مثال: <span class="code-chip">GN4-100001</span>) ثم ضع كلمة المرور لأول مرة.</p>' +
         '<label>رقم الجوال</label><input id="claimPhone" placeholder="05xxxxxxxx" required inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:left">' +
-        '<div style="height:11px"></div><label>رقم العضوية</label><input id="claimMembership" placeholder="GN4-100001" required dir="ltr" style="text-align:left">' +
+        '<div style="height:11px"></div><label>رقم العضوية</label>' +
+        '<div class="row" style="flex-wrap:nowrap"><input id="claimMembership" class="grow" placeholder="GN4-100001" required dir="ltr" style="text-align:left">' +
+        '<button type="button" class="btn ghost small" data-action="scan-membership">مسح الباركود</button></div>' +
         '<div style="height:11px"></div><label>كلمة مرور جديدة (8 أحرف على الأقل)</label>' +
         '<div class="row" style="flex-wrap:nowrap"><input id="claimPass" type="password" required autocomplete="new-password" class="grow" placeholder="كلمة المرور الجديدة">' +
         '<button type="button" class="btn ghost small" data-action="toggle-pass2" data-target="claimPass">إظهار</button></div>' +
@@ -80,50 +78,14 @@
         '<div id="claimError" class="login-error hidden" role="alert"></div>' +
         '<div style="height:14px"></div><button class="btn btn-block" type="submit">تعيين كلمة المرور والدخول</button>' +
         '<div style="height:10px"></div><button type="button" class="btn ghost small" data-action="cust-tab" data-tab="login">رجوع للدخول</button></form>' +
-        /* إنشاء حساب جديد */
-        '<form id="registerForm" class="hidden">' +
-        '<label>النشاط التجاري الذي تريد العضوية فيه</label><select id="regTenant" required><option value="">جارٍ تحميل الأنشطة…</option></select>' +
-        '<div style="height:11px"></div><label>الاسم الكامل</label><input id="regName" required autocomplete="name" placeholder="اسمك الكريم">' +
-        '<div style="height:11px"></div><label>رقم الجوال</label><input id="regPhone" placeholder="05xxxxxxxx" required inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:left">' +
-        '<div style="height:11px"></div><label>كلمة المرور (8 أحرف على الأقل)</label>' +
-        '<div class="row" style="flex-wrap:nowrap"><input id="regPass" type="password" required autocomplete="new-password" class="grow" placeholder="كلمة المرور">' +
-        '<button type="button" class="btn ghost small" data-action="toggle-pass2" data-target="regPass">إظهار</button></div>' +
-        '<div style="height:11px"></div><label>تأكيد كلمة المرور</label><input id="regPass2" type="password" required autocomplete="new-password" placeholder="أعد كتابتها">' +
-        '<div class="row" style="margin-top:10px"><input type="checkbox" id="rememberMe3" checked style="width:auto">' +
-        '<label for="rememberMe3" style="margin:0;display:inline">تذكّرني على هذا الجهاز (30 يوماً)</label></div>' +
-        '<div id="regError" class="login-error hidden" role="alert"></div>' +
-        '<div style="height:14px"></div><button class="btn btn-block" type="submit">إنشاء الحساب والدخول</button></form>' +
-        /* دخول بديل برمز SMS */
-        '<form id="otpForm" class="hidden"><p class="muted login-sub">سنرسل رمز تحقق من 6 أرقام إلى جوالك — أدخله للدخول دون كلمة مرور.</p>' +
-        '<label>رقم الجوال</label>' +
-        '<input id="otpPhone" placeholder="05xxxxxxxx" required inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:left">' +
-        (IS_LOCAL ? '<div style="margin-top:8px"><button type="button" class="btn ghost small" data-action="otp-demo-fill">استخدام رقم الجوال التجريبي 0555000101</button></div>' : '') +
-        '<div id="otpWrap" class="hidden" style="margin-top:11px"><label>رمز التحقق (6 أرقام — صالح لمدة 5 دقائق من إرساله)</label>' +
-        '<input id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 أرقام" dir="ltr" style="text-align:left"></div>' +
-        '<div id="otpError" class="login-error hidden" role="alert"></div>' +
-        '<div style="height:14px"></div><button class="btn btn-block" id="otpBtn" type="submit">إرسال رمز التحقق</button>' +
-        '<div id="otpHint"></div>' +
-        '<div style="height:10px"></div><button type="button" class="btn ghost small" data-action="cust-tab" data-tab="login">رجوع للدخول بكلمة المرور</button></form>' +
-        (IS_LOCAL
-          ? '<div class="demo-box">في الوضع المحلي التجريبي يظهر رمز التحقق داخل هذه الصفحة بعد الإرسال. في الإنتاج يصل الرمز برسالة SMS ولا يظهر هنا أبداً.</div>'
-          : '') +
+        '' +
         ''
       );
-      H.apiGet('/api/customer/tenants').then(function (d) {
-        var sel = document.querySelector('#regTenant');
-        if (!sel) return;
-        sel.innerHTML = d.items.length
-          ? d.items.map(function (t) { return '<option value="' + t.id + '">' + esc(t.name) + ' (' + esc(t.codePrefix) + ')</option>'; }).join('')
-          : '<option value="">لا أنشطة متاحة للتسجيل حالياً</option>';
-      }).catch(function () {
-        var sel = document.querySelector('#regTenant');
-        if (sel) sel.innerHTML = '<option value="">تعذر تحميل الأنشطة</option>';
-      });
+      ''
       setTimeout(function () { var p = document.querySelector('#custPhone'); if (p) p.focus(); }, 50);
       $('#custLoginForm').addEventListener('submit', onCustPasswordLogin);
       $('#setPassForm').addEventListener('submit', onSetPassword);
-      $('#registerForm').addEventListener('submit', onRegisterCustomer);
-      $('#otpForm').addEventListener('submit', onOtpSubmit);
+      ''
       return;
     }
 
@@ -220,7 +182,7 @@
   }
 
   function showCustPanel(name) {
-    var map = { login: 'custLoginForm', register: 'registerForm', claim: 'setPassForm', otp: 'otpForm' };
+    var map = { login: 'custLoginForm', claim: 'setPassForm' };
     Object.keys(map).forEach(function (k) {
       var el = document.getElementById(map[k]);
       if (el) el.classList.toggle('hidden', k !== name);
@@ -325,6 +287,58 @@
     }
   }
 
+  /* مسح باركود/QR بطاقة العضوية بالكاميرا وملء حقل رقم العضوية تلقائياً */
+  async function scanMembershipBarcode() {
+    custError('claimError', '');
+    if (!('BarcodeDetector' in window) || !navigator.mediaDevices) {
+      custError('claimError', 'الماسح بالكاميرا غير متاح في هذا المتصفح — اكتب رقم العضوية يدوياً كما في بطاقتك، أو امسحه بقارئ USB داخل الحقل.');
+      return;
+    }
+    var stream = null;
+    try {
+      H.openModal(
+        '<h3>امسح بطاقة العضوية</h3>' +
+        '<p class="muted">وجّه الكاميرا نحو QR أو الباركود في بطاقتك وسيُملأ الرقم تلقائياً.</p>' +
+        '<video id="claimScanVideo" class="scan-video" autoplay playsinline muted></video>' +
+        '<div class="modal-actions"><button type="button" class="btn ghost" id="claimScanCancel">إلغاء</button></div>'
+      );
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      var video = document.getElementById('claimScanVideo');
+      if (!video) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      video.srcObject = stream;
+      var det = new BarcodeDetector({ formats: ['qr_code', 'code_128', 'code_39', 'ean_13'] });
+      var stopped = false;
+      var stop = function () {
+        if (stopped) return;
+        stopped = true;
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        H.closeModal();
+      };
+      var cancelBtn = document.getElementById('claimScanCancel');
+      if (cancelBtn) cancelBtn.addEventListener('click', stop);
+      var tick = async function () {
+        if (stopped || !video.isConnected) { if (!stopped) stop(); return; }
+        try {
+          var codes = await det.detect(video);
+          if (codes.length) {
+            var val = String(codes[0].rawValue || '').trim();
+            stop();
+            var inp = document.getElementById('claimMembership');
+            if (inp) { inp.value = val; inp.focus(); }
+            H.toast('تم مسح رقم العضوية: ' + val, 'success');
+            return;
+          }
+        } catch (e) { /* إطار غير صالح — تابع */ }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    } catch (e) {
+      if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+      H.closeModal();
+      custError('claimError', 'تعذر فتح الكاميرا — تحقق من إذن الكاميرا في المتصفح، أو اكتب رقم العضوية يدوياً.');
+    }
+  }
+
   H.logout = async function () {
     var portal = H.activePortal || (H.me && H.me.kind);
     try { if (H.token) await H.api('POST', '/api/auth/logout', {}); } catch (e) { /* الجلسة ستنتهي محلياً */ }
@@ -338,7 +352,8 @@
 
   H.onAction('cust-tab', function (d) { showCustPanel(d.tab); });
   H.onAction('cust-show-claim', function () { showCustPanel('claim'); });
-  H.onAction('cust-show-otp', function () { showCustPanel('otp'); });
+  H.onAction('scan-membership', function () { scanMembershipBarcode(); });
+  H.onAction('cust-show-otp', function () { showCustPanel('login'); });
   H.onAction('toggle-pass2', function (d, el) {
     var p = document.getElementById(d.target);
     if (!p) return;

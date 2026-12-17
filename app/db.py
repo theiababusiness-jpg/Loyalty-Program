@@ -191,6 +191,22 @@ def _migrate_memberships(conn):
                     "UPDATE customers SET phone=? WHERE id=?", (canonical, c["id"])
                 )
     tenants = conn.execute("SELECT * FROM tenants ORDER BY id").fetchall()
+    # تعبئة مفاتيح الخدمات الناقصة (مثل campaigns) بقيمة مفعّلة للأنشطة القائمة
+    for t in tenants:
+        try:
+            services = json.loads(t["services_json"] or "{}")
+        except (ValueError, TypeError):
+            services = {}
+        if not isinstance(services, dict):
+            services = {}
+        missing = [k for k in constants.SERVICES if k not in services]
+        if missing:
+            for k in missing:
+                services[k] = True
+            conn.execute(
+                "UPDATE tenants SET services_json=? WHERE id=?",
+                (json.dumps(services, ensure_ascii=False), t["id"]),
+            )
     for t in tenants:
         if not (t["code_prefix"] or "").strip():
             prefix = make_prefix(conn, t["type"], t["id"], exclude_id=t["id"])

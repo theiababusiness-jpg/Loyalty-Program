@@ -131,6 +131,11 @@ def customer_ser(conn, customer_row, with_batches=False):
 
 
 def active_campaign(conn, tenant_id, at=None):
+    try:
+        if not tenant_settings(get_tenant(conn, tenant_id))["services"].get("campaigns", True):
+            return None
+    except ApiError:
+        return None
     at = at or now_dt()
     rows = conn.execute(
         "SELECT * FROM campaigns WHERE tenant_id=? AND active=1 ORDER BY bonus_percent DESC",

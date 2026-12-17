@@ -68,6 +68,29 @@
     return null;
   }
 
+  /* شاشات ظاهرة حسب خدمات النشاط المفعّلة — الخدمة الموقوفة تختفي من القوائم تماماً (ديناميكي) */
+  function visibleNav(portal) {
+    var all = (H.NAV && H.NAV[portal]) || [];
+    var t = H.me && H.me.tenant;
+    if (!t || portal === 'engineer') return all;
+    var svc = t.services || {};
+    return all.filter(function (n) {
+      var v = n[0];
+      if (portal === 'manager') {
+        if (v === 'points' && !svc.points) return false;
+        if (v === 'rewards' && !svc.rewards) return false;
+        if (v === 'campaigns' && !svc.campaigns) return false;
+        if (v === 'notifs' && !svc.notifications) return false;
+        if (v === 'stamps' && !svc.stamps && !svc.tiers) return false;
+      }
+      if (portal === 'customer') {
+        if (v === 'rewards' && !svc.rewards) return false;
+        if (v === 'notifs' && !svc.notifications) return false;
+      }
+      return true;
+    });
+  }
+
   function shell(title) {
     var portal = portalOf();
     var t = H.me && H.me.tenant;
@@ -89,7 +112,7 @@
     side.innerHTML =
       '<div class="brand"><span class="logo">' + esc(logo) + '</span>' + esc(brandName) + '</div>' +
       '<div class="role">' + esc(roleLine) + (planBadge ? ' <span class="badge flatb">' + esc(planBadge) + '</span>' : '') + '</div>' +
-      '<nav class="side-nav">' + H.NAV[portal].map(function (n) {
+      '<nav class="side-nav">' + visibleNav(portal).map(function (n) {
         var extra = (portal === 'customer' && n[0] === 'notifs') ? unreadBadge : '';
         var href = H.portalUrl(portal, n[0]);
         return '<a href="' + href + '" data-route="' + href + '" class="' + (H.ui.view === n[0] ? 'active' : '') + '">' + esc(n[1]) + extra + '</a>';
@@ -101,7 +124,7 @@
 
     var bn = $('#bottomnav');
     if (portal === 'customer') {
-      bn.innerHTML = H.NAV.customer.map(function (n) {
+      bn.innerHTML = visibleNav('customer').map(function (n) {
         var extra = (n[0] === 'notifs' && H._unreadCount > 0) ? '<span class="nav-count">' + H._unreadCount + '</span>' : '';
         var href = H.portalUrl('customer', n[0]);
         return '<a href="' + href + '" data-route="' + href + '" class="' + (H.ui.view === n[0] ? 'active' : '') + '">' + esc(n[1]) + extra + '</a>';
@@ -142,9 +165,10 @@
     if (H.ui.view !== 'ops' && H.stopScan) H.stopScan();
     if (portal !== 'manager' || H.ui.view !== 'ops') H.ui.scanOpen = false;
 
+    var visNav = visibleNav(portal);
     var titles = {};
-    (H.NAV[portal] || []).forEach(function (n) { titles[n[0]] = n[1]; });
-    if (!titles[H.ui.view]) H.ui.view = H.NAV[portal][0][0];
+    visNav.forEach(function (n) { titles[n[0]] = n[1]; });
+    if (!titles[H.ui.view] && visNav.length) H.ui.view = visNav[0][0];
 
     if (H.syncUrl) H.syncUrl(H.portalUrl(portal, H.ui.view, currentQueryForUrl(portal)), true);
     if (H.progressStart) H.progressStart();
@@ -174,8 +198,9 @@
     document.body.classList.toggle('customer', portal === 'customer');
     document.body.classList.remove('login-gray');
 
-    var validViews = (H.NAV[portal] || []).map(function (n) { return n[0]; });
-    var targetView = (opts.view && validViews.indexOf(opts.view) !== -1) ? opts.view : H.NAV[portal][0][0];
+    var visPortal = visibleNav(portal);
+    var validViews = visPortal.map(function (n) { return n[0]; });
+    var targetView = (opts.view && validViews.indexOf(opts.view) !== -1) ? opts.view : (visPortal[0] || H.NAV[portal][0])[0];
     H.ui.view = targetView;
     if (opts.params) {
       if (portal === 'manager' && opts.params.get('customer')) H.ui.selCustomer = +opts.params.get('customer');

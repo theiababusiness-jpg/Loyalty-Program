@@ -1172,6 +1172,7 @@ def _manager_routes(conn, method, parts, query, body, session):
             return 200, {"ok": True}
 
     if parts == ["api", "campaigns"] and method == "GET":
+        _require_campaigns(tenant_row)
         rows = conn.execute(
             "SELECT * FROM campaigns WHERE tenant_id=? ORDER BY id DESC", (tenant_row["id"],)
         ).fetchall()
@@ -1179,11 +1180,13 @@ def _manager_routes(conn, method, parts, query, body, session):
 
     if parts == ["api", "campaigns"] and method == "POST":
         require_manager_role(user)
+        _require_campaigns(tenant_row)
         with db.write_tx(conn):
             return 201, {"campaign": _save_campaign(conn, tenant_row, None, body, actor)}
 
     m = re.match(r"^/api/campaigns/(\d+)$", "/".join([""] + parts))
     if m:
+        _require_campaigns(tenant_row)
         cid = int(m.group(1))
         row = conn.execute(
             "SELECT * FROM campaigns WHERE id=? AND tenant_id=?", (cid, tenant_row["id"])
@@ -1263,6 +1266,11 @@ def _manager_routes(conn, method, parts, query, body, session):
         return 200, {"items": [serializers.audit_ser(r) for r in rows]}
 
     err(404, "المسار غير موجود")
+
+
+def _require_campaigns(tenant_row):
+    if not serializers.tenant_ser(tenant_row)["services"].get("campaigns", True):
+        err(403, "خدمة الحملات الترويجية موقوفة من الإدارة العليا")
 
 
 def _require_active_customer(cust):

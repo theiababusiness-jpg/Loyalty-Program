@@ -47,11 +47,11 @@
   function custDetailHtml(detail) {
     var c = detail.customer, t = tenant();
     var rewards = H._opsRewards || [];
-    var reverseBtns = (detail.transactions || [])
+    var reverseBtns = t.services.reverse ? (detail.transactions || [])
       .filter(function (x) { return x.kind === 'earn' && x.status !== 'reversed'; }).slice(0, 3)
       .map(function (x) {
-        return '<button class="btn danger small" data-action="reverse-tx" data-id="' + x.id + '" ' + (can('reverse') && t.services.reverse ? '' : 'disabled') + '>عكس ' + esc(x.invoice || x.id) + '</button>';
-      }).join('');
+        return '<button class="btn danger small" data-action="reverse-tx" data-id="' + x.id + '" ' + (can('reverse') ? '' : 'disabled') + '>عكس ' + esc(x.invoice || x.id) + '</button>';
+      }).join('') : '';
     var rewardBtns = rewards.filter(function (r) { return r.active; }).map(function (r) {
       var off = !t.services.rewards || !t.services[r.mode];
       var afford = r.mode === 'points' ? c.points >= r.cost : c.stamps >= r.cost;
@@ -87,22 +87,22 @@
       '<h4>احتساب شراء</h4><form id="earnForm"><div class="fields">' +
       '<div><label>المبلغ المدفوع (' + esc(t.currency) + ')</label><input name="amount" type="number" step="any" min="0.01" value="100" required></div>' +
       '<div><label>رقم الفاتورة' + H.info('يُمنع احتساب نفس الفاتورة مرتين في نشاطك') + '</label><input name="invoice" value="INV-' + Date.now() + '" required></div>' +
-      '<div><label>الاكتساب</label><select name="mode"><option value="both">نقاط وأختام</option><option value="points">نقاط فقط</option><option value="stamps">أختام فقط</option></select></div></div>' +
+      '<div><label>الاكتساب</label><select name="mode"><option value="both">نقاط وأختام</option>' + (t.services.points ? '<option value="points">نقاط فقط</option>' : '') + (t.services.stamps ? '<option value="stamps">أختام فقط</option>' : '') + '</select></div></div>' +
       '<div class="card" style="padding:12px" id="earnPreview">…</div><div style="height:10px"></div>' +
       '<button class="btn small" type="submit" ' + (can('earn') ? '' : 'disabled') + '>تسجيل الشراء</button></form>' +
-      '<h4>الدفع بالنقاط</h4><form id="payForm"><div class="fields">' +
+      (t.services.points ? '<h4>الدفع بالنقاط</h4><form id="payForm"><div class="fields">' +
       '<div><label>إجمالي الفاتورة (' + esc(t.currency) + ')</label><input name="total" type="number" step="any" min="0.01" value="80" required></div>' +
       '<div><label>نقاط للاستخدام</label><input name="points" type="number" step="any" min="0.01" value="' + defaultPayPts + '" required></div>' +
       '<div><label>رقم الفاتورة</label><input name="invoice" value="PAY-' + Date.now() + '" required></div></div>' +
       '<div class="card" style="padding:12px" id="payPreview">…</div><div style="height:10px"></div>' +
-      '<button class="btn small" type="submit" ' + (can('redeem') && t.services.points && c.points > 0 ? '' : 'disabled') + '>دفع بالنقاط</button></form></div>' +
-      '<div><h4>استبدال جائزة</h4><div class="row">' + rewardBtns + '</div>' +
+      '<button class="btn small" type="submit" ' + (can('redeem') && c.points > 0 ? '' : 'disabled') + '>دفع بالنقاط</button></form>' : '') + '</div>' +
+      '<div>' + (t.services.rewards ? '<h4>استبدال جائزة</h4><div class="row">' + rewardBtns + '</div>' : '') +
       (myCodes ? '<h4>رموز العميل</h4>' + myCodes : '') +
-      '<h4>تعديل رصيد' + H.info('بسبب موثق إلزامي في سجل التدقيق؛ التعديل الموجب لا ينتهي') + '</h4>' +
+      (t.services.manual_adjust ? '<h4>تعديل رصيد' + H.info('بسبب موثق إلزامي في سجل التدقيق؛ التعديل الموجب لا ينتهي') + '</h4>' +
       '<form id="adjustForm"><div class="fields"><div><label>نقاط (+/-)</label><input name="points" type="number" step="any" value="0"></div>' +
       '<div><label>أختام (+/-)</label><input name="stamps" type="number" value="0"></div>' +
       '<div><label>السبب</label><input name="reason" required></div></div>' +
-      '<button class="btn ghost small" type="submit" ' + (can('adjust') && t.services.manual_adjust ? '' : 'disabled') + '>تنفيذ</button></form></div></div>' +
+      '<button class="btn ghost small" type="submit" ' + (can('adjust') ? '' : 'disabled') + '>تنفيذ</button></form>' : '') + '</div></div>' +
       '<h4>سجل العمليات</h4>' + H.txTable(detail.transactions, null) +
       (reverseBtns ? '<div class="row" style="margin-top:10px">' + reverseBtns + '</div>' : '') + '</div>';
   }
@@ -218,11 +218,13 @@
           delta: deltas.avgBasket,
           context: 'لكل عملية اكتساب',
         }) +
-        H.metric({
-          label: 'حملات نشطة الآن',
-          value: H.fmt(d.campaignsActive),
-          context: 'مكافآت إضافية',
-        }) +
+        (t.services.campaigns
+          ? H.metric({
+              label: 'حملات نشطة الآن',
+              value: H.fmt(d.campaignsActive),
+              context: 'مكافآت إضافية',
+            })
+          : '') +
         H.metric({
           label: 'رموز جوائز متاحة',
           value: H.fmt(d.redemptionsAvailable),
@@ -287,9 +289,11 @@
         '<div><label>رقم الجوال</label><input name="phone" required placeholder="05xxxxxxxx"></div></div>' +
         '<button class="btn small" type="submit" ' + (can('earn') ? '' : 'disabled') + '>إضافة وإصدار بطاقة QR</button>' +
         (t.points.welcomeBonus > 0 ? '<p class="small-note" style="margin-top:8px">يحصل العميل الجديد تلقائياً على مكافأة ترحيب ' + H.fmt(t.points.welcomeBonus) + ' نقطة.</p>' : '') + '</form>' +
-        '<div class="divider"></div><div class="row row-between mb"><h3 style="margin:0">استيراد CSV' + H.info('كل سطر: الاسم,رقم الجوال — رفع بدفعات مع تقدم فعلي وإمكانية الاستئناف') + (t.services.import ? '' : ' <span class="badge bad">موقوفة من الإدارة العليا</span>') + '</h3>' +
-        '<button type="button" class="btn ghost small" data-action="import-template">قالب CSV</button></div>' +
-        (t.services.import && isManager() ? '<div id="csvUploadZone"></div>' : '<div class="muted">الاستيراد متاح للمدير عند تفعيل الخدمة من الإدارة العليا.</div>') +
+        (t.services.import && isManager()
+          ? '<div class="divider"></div><div class="row row-between mb"><h3 style="margin:0">استيراد CSV' + H.info('كل سطر: الاسم,رقم الجوال — رفع بدفعات مع تقدم فعلي وإمكانية الاستئناف') + '</h3>' +
+            '<button type="button" class="btn ghost small" data-action="import-template">قالب CSV</button></div>' +
+            '<div id="csvUploadZone"></div>'
+          : '') +
         '</div></div>';
 
       var debounce = null;
@@ -550,15 +554,15 @@
           '<button class="btn danger small" data-action="tier-delete" data-id="' + x.id + '">حذف</button></td></tr>';
       }).join('');
       v.innerHTML = '<div class="grid2">' +
-        '<div class="card"><h3 style="margin-top:0">قواعد الأختام</h3>' +
+        '<div class="' + (t.services.stamps ? 'card' : 'card hidden') + '"><h3 style="margin-top:0">قواعد الأختام</h3>' +
         (t.services.stamps
           ? '<form id="stampsForm"><div class="fields">' +
             '<div><label>هدف البطاقة</label><input name="target" type="number" min="1" value="' + esc(t.stamps.target) + '" required></div>' +
             '<div><label>أختام لكل عملية</label><input name="per" type="number" min="1" value="' + esc(t.stamps.per) + '" required></div>' +
             '<div><label>الحد الأدنى للشراء (' + esc(t.currency) + ')</label><input name="min" type="number" step="any" min="0" value="' + esc(t.stamps.min) + '"></div></div>' +
             '<button class="btn small" type="submit">حفظ</button></form>'
-          : lockedService('stamps')) + '</div>' +
-        '<div class="card"><h3 style="margin-top:0">مستويات العضوية' + (t.services.tiers ? '' : ' <span class="badge bad">موقوفة</span>') + '</h3>' +
+          : '') + '</div>' +
+        '<div class="' + (t.services.tiers ? 'card' : 'card hidden') + '"><h3 style="margin-top:0">مستويات العضوية</h3>' +
         (t.services.tiers
           ? '<form id="tierForm" style="margin-bottom:12px"><input type="hidden" name="id" value="' + (et ? et.id : '') + '"><div class="fields">' +
             '<div><label>اسم المستوى</label><input name="name" required value="' + (et ? esc(et.name) : '') + '" placeholder="مثال: بلاتيني"></div>' +
@@ -568,7 +572,7 @@
             '<div class="row"><button class="btn small" type="submit">' + (et ? 'حفظ التعديل' : 'إضافة مستوى') + '</button>' +
             (et ? '<button type="button" class="btn ghost small" data-action="tier-cancel">إلغاء</button>' : '') + '</div></form>' +
             (tierRows ? H.tableWrap('<table><tr><th>المستوى</th><th>من نقاط العمر</th><th>المضاعف</th><th>المزايا</th><th></th></tr>' + tierRows + '</table>') : H.empty('لا مستويات'))
-          : lockedService('tiers')) + '</div></div>';
+          : '') + '</div></div>';
       var sf = $('#stampsForm');
       if (sf) sf.addEventListener('submit', async function (e) {
         e.preventDefault();
@@ -590,6 +594,7 @@
 
     if (view === 'campaigns') {
       if (!isManager()) { v.innerHTML = lockedPerm(); return; }
+      if (!t.services.campaigns) { v.innerHTML = lockedService('campaigns'); return; }
       v.innerHTML = H.loading('table');
       var cdata = await H.apiGet('/api/campaigns');
       var ec = cdata.items.find(function (x) { return x.id === H.ui.editingCampaignId; });
