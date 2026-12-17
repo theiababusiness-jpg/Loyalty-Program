@@ -14,6 +14,10 @@
       return { portal: null, view: null, isLogin: false, params: params, path: '/' };
     }
     var portal = segs[0].toLowerCase();
+    /* أسماء مستعارة سرية للروابط الإدارية تُحمَّل من js/config.js على الخادم فقط
+       (غير موجودة في الكود العام) — محلياً تبقى الأسماء القياسية للتجربة */
+    var aliasMap = window.HS_ROUTE_ALIASES || {};
+    if (aliasMap[portal]) portal = aliasMap[portal];
     if (PORTALS.indexOf(portal) === -1) {
       return { portal: null, view: null, isLogin: false, params: params, path: '/' };
     }
@@ -35,7 +39,10 @@
 
   H.portalUrl = function (portal, view, queryObj) {
     if (!portal) return '/';
-    var base = '/' + portal + (view ? '/' + view : '');
+    var aliasMap = window.HS_ROUTE_ALIASES || {};
+    var seg = portal;
+    Object.keys(aliasMap).forEach(function (k) { if (aliasMap[k] === portal) seg = k; });
+    var base = '/' + seg + (view ? '/' + view : '');
     if (queryObj) {
       var sp = new URLSearchParams();
       Object.keys(queryObj).forEach(function (k) {

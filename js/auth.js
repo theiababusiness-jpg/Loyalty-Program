@@ -17,9 +17,9 @@
     $('#loginBox').innerHTML = html;
   }
 
-  /* الرابط الرئيسي الوحيد (/): نموذج دخول موحّد واحد بلا أي اختيار بوابات.
-     الخادم (portal=auto) يحدد نوع الحساب من دوره نفسه ويحوّله للوحته.
-     الروابط المباشرة المفصولة ‎/engineer و‎/manager و‎/customer تبقى تعمل لمن لديه الرابط. */
+  /* الجذر (/): دخول العملاء فقط — لا اختيار بوابات ولا أي رابط للإدارة.
+     دخول المهندس والمدير بروابط سرية معقدة مولّدة على الخادم (js/config.js)
+     لا تظهر في أي واجهة، والروابط القياسية تبقى محلياً للتجربة فقط. */
   H.showLogin = function (portal, opts) {
     opts = opts || {};
     if (!portal) {
@@ -38,39 +38,12 @@
         );
         return;
       }
-      var demosAll = [
-        ['engineer@loyalty.local', 'المهندس'],
-        ['manager@loyalty.local', 'مدير النخبة'], ['dar@loyalty.local', 'مدير الدار'],
-        ['lamsa@loyalty.local', 'مديرة لمسة'], ['cashier@loyalty.local', 'كاشير النخبة'],
-      ];
-      shellLogin(
-        '<div class="brand"><span class="logo">و</span>منصة الولاء</div>' +
-        '<h1>تسجيل الدخول</h1>' +
-        '<p class="muted login-sub">للمدراء والموظفين ومهندس المنصة — سجّل بحسابك وسيتم تحويلك تلقائياً إلى لوحتك المناسبة.</p>' +
-        '<form id="loginForm"><label>البريد الإلكتروني</label>' +
-        '<input id="email" type="email" required autocomplete="username" placeholder="name@company.com" dir="ltr" style="text-align:left">' +
-        '<div style="height:11px"></div><label>كلمة المرور</label>' +
-        '<div class="row" style="flex-wrap:nowrap"><input id="pass" type="password" required autocomplete="current-password" class="grow" placeholder="كلمة المرور">' +
-        '<button type="button" class="btn ghost small" data-action="toggle-pass" aria-label="إظهار كلمة المرور">إظهار</button></div>' +
-        '<div id="loginError" class="login-error hidden" role="alert"></div>' +
-        '<div style="height:14px"></div><button class="btn btn-block" type="submit">تسجيل الدخول</button></form>' +
-        (location.protocol === 'file:'
-          ? '<div class="card" style="margin-top:14px;border-inline-start:4px solid var(--warn)"><b>تنبيه:</b> فتحت هذه الصفحة كملف مباشرة، لذلك لا يمكنها الاتصال بالخادم. أغلقها ثم شغّل <b>run.bat</b> وسيفتح لك المتصفح على عنوان الخادم الصحيح تلقائياً.</div>'
-          : '') +
-        (IS_LOCAL
-          ? '<div class="demo-box"><b>دخول تجريبي سريع:</b> اضغط اسم أي حساب بالأسفل وسيُملأ بريده وكلمة المرور <span class="code-chip">123456</span> تلقائياً — ثم اضغط «تسجيل الدخول».</div>' +
-            '<div class="row" style="margin-top:10px">' + demosAll.map(function (d) {
-              return '<button type="button" class="btn ghost small" data-action="demo-fill" data-email="' + esc(d[0]) + '">' + esc(d[1]) + ' — <span dir="ltr">' + esc(d[0]) + '</span></button>';
-            }).join('') + '</div>'
-          : '<div class="demo-box">هذه بيئة إنتاجية — سجّل دخولك ببيانات حسابك الفعلية.</div>')
-      );
-      $('#loginForm').addEventListener('submit', function (e) { onLogin(e, 'auto'); });
-      setTimeout(function () { var e2 = document.querySelector('#email'); if (e2) e2.focus(); }, 50);
-      return;
+      /* لا جلسة: الجذر يعرض دخول العميل فقط */
+      return H.showLogin('customer', opts);
     }
 
     H.usePortalToken && H.usePortalToken(portal);
-    if (!opts.keepUrl && H.syncUrl) H.syncUrl('/' + portal + '/login', !!opts.replaceUrl);
+    if (!opts.keepUrl && H.syncUrl) H.syncUrl(H.portalUrl ? H.portalUrl(portal, 'login') : '/' + portal + '/login', !!opts.replaceUrl);
 
     if (portal === 'customer') {
       var rememberedPhone = localStorage.getItem('hs_remember_phone') || '';
@@ -134,7 +107,7 @@
         (IS_LOCAL
           ? '<div class="demo-box">في الوضع المحلي التجريبي يظهر رمز التحقق داخل هذه الصفحة بعد الإرسال. في الإنتاج يصل الرمز برسالة SMS ولا يظهر هنا أبداً.</div>'
           : '') +
-        '<div style="height:10px"></div><a class="btn ghost small" href="/" data-route="/">الصفحة الرئيسية</a>'
+        ''
       );
       H.apiGet('/api/customer/tenants').then(function (d) {
         var sel = document.querySelector('#regTenant');
@@ -178,7 +151,7 @@
             return '<button type="button" class="btn ghost small" data-action="demo-fill" data-email="' + esc(d[0]) + '">' + esc(d[1]) + ' — <span dir="ltr">' + esc(d[0]) + '</span></button>';
           }).join('') + '</div>'
         : '<div class="demo-box">الدخول السريع التجريبي معطّل على هذا النطاق حفاظاً على الأمان — استخدم بيانات حسابك الفعلية.</div>') +
-      '<div style="height:12px"></div><a class="btn ghost small" href="/" data-route="/">الصفحة الرئيسية</a>'
+      ''
     );
     setTimeout(function () { var e2 = document.querySelector('#email'); if (e2) e2.focus(); }, 50);
     $('#loginForm').addEventListener('submit', function (e) { onLogin(e, portal); });
@@ -359,8 +332,8 @@
     H.me = null;
     H.ui.selCustomer = null;
     if (H.stopScan) H.stopScan();
-    if (H.navigate) H.navigate('/');
-    else H.showLogin();
+    if (H.navigate) H.navigate(H.portalUrl ? H.portalUrl(portal, 'login') : '/');
+    else H.showLogin(portal);
   };
 
   H.onAction('cust-tab', function (d) { showCustPanel(d.tab); });
@@ -373,7 +346,7 @@
     p.type = show ? 'text' : 'password';
     el.textContent = show ? 'إخفاء' : 'إظهار';
   });
-  H.onAction('continue-session', function (d) { H.navigate('/' + d.portal); });
+  H.onAction('continue-session', function (d) { H.navigate(H.portalUrl ? H.portalUrl(d.portal) : '/' + d.portal); });
   H.onAction('login-other', function () { H.showLogin(null, { forceForm: true }); });
   H.onAction('portal', function (d) { H.navigate('/' + d.portal); });
   H.onAction('portal-home', function () { H.navigate('/'); });

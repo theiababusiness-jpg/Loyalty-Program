@@ -117,9 +117,8 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             return
         if not target.is_file():
-            # إعادة توجيه مسارات الواجهات المفصولة إلى index.html (SPA fallback)
-            first = rel.split("/")[0].lower() if rel else ""
-            if first in self.SPA_PREFIXES and "." not in Path(rel).name:
+            # SPA fallback: أي مسار بلا امتداد يُقدَّم كindex.html (يشمل الروابط السرية المولّدة على الخادم)
+            if "." not in Path(rel).name:
                 target = ROOT / "index.html"
             else:
                 self.send_response(404)
