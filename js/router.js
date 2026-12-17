@@ -18,6 +18,10 @@
        (غير موجودة في الكود العام) — محلياً تبقى الأسماء القياسية للتجربة */
     var aliasMap = window.HS_ROUTE_ALIASES || {};
     if (aliasMap[portal]) portal = aliasMap[portal];
+    else if (Object.keys(aliasMap).length && (portal === 'engineer' || portal === 'manager')) {
+      /* على السيرفر العام الأسماء القياسية للإدارة معطّلة — الرابط السري فقط */
+      return { portal: null, view: null, isLogin: false, params: params, path: '/' };
+    }
     if (PORTALS.indexOf(portal) === -1) {
       return { portal: null, view: null, isLogin: false, params: params, path: '/' };
     }
