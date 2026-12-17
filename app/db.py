@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """قاعدة البيانات SQLite: مخطط، اتصال، معاملات كتابية، وبذرة البيانات التجريبية."""
 import json
+import os
 import sqlite3
 import threading
 from contextlib import contextmanager
@@ -207,7 +208,8 @@ def init_db(conn):
             "INSERT INTO meta(k,v) VALUES('schema_version',?)", (SCHEMA_VERSION,)
         )
     count = conn.execute("SELECT COUNT(*) c FROM tenants").fetchone()["c"]
-    if count == 0:
+    # البذرة التجريبية محلياً فقط؛ على خادم إنتاجي HS_NO_SEED=1 تبقي القاعدة فارغة نظيفة
+    if count == 0 and os.environ.get("HS_NO_SEED") != "1":
         with write_tx(conn):
             seed(conn)
     _migrate_memberships(conn)
