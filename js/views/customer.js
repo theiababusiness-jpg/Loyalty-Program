@@ -163,9 +163,16 @@
 
     if (view === 'profile') {
       v.innerHTML = '<div class="card"><h3 style="margin-top:0">حسابي</h3>' +
-        '<p class="muted">العضوية: <span class="code-chip">' + esc(c.membership) + '</span><br>الجوال: <span dir="ltr">' + esc(c.phone) + '</span> (هو هوية دخولك بـOTP ولا يُغيّر من هنا)<br>عضو منذ: ' + esc(H.dateAr(c.createdAt)) + '</p>' +
+        '<p class="muted">العضوية: <span class="code-chip">' + esc(c.membership) + '</span><br>الجوال: <span dir="ltr">' + esc(c.phone) + '</span> (هو هوية دخولك مع كلمة المرور)<br>عضو منذ: ' + esc(H.dateAr(c.createdAt)) + '</p>' +
         '<form id="profileForm"><div class="fields"><div><label>الاسم</label><input name="name" value="' + esc(c.name) + '" required></div></div>' +
         '<button class="btn small" type="submit">حفظ الاسم</button></form>' +
+        '<div class="divider"></div><h3>كلمة المرور</h3>' +
+        '<form id="changePassForm"><div class="fields">' +
+        '<div><label>كلمة المرور الحالية</label><input name="currentPassword" type="password" autocomplete="current-password"></div>' +
+        '<div><label>كلمة المرور الجديدة (8 أحرف على الأقل)</label><input name="newPassword" type="password" required autocomplete="new-password"></div>' +
+        '<div><label>تأكيد الجديدة</label><input name="confirmPassword" type="password" required autocomplete="new-password"></div></div>' +
+        '<button class="btn small" type="submit">تغيير كلمة المرور</button>' +
+        '<p class="small-note" style="margin-top:8px">إن لم تكن قد عيّنت كلمة مرور بعد اترك الحالية فارغة.</p></form>' +
         '<div class="divider"></div><div class="row">' +
         '<button class="btn ghost small" data-action="logout">تسجيل الخروج</button>' +
         '<a class="btn ghost small" href="/" data-route="/">الصفحة الرئيسية</a></div></div>';
@@ -173,6 +180,15 @@
         e.preventDefault();
         var r = await H.guard(function () { return H.apiPatch('/api/customer/profile', { name: e.target.name.value }); }, 'حُدّث اسمك');
         if (r) { H.me.customer = r.customer; H.render(); }
+      });
+      $('#changePassForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var f = e.target;
+        if (f.newPassword.value !== f.confirmPassword.value) { H.toast('كلمتا المرور غير متطابقتين', 'error'); return; }
+        var r = await H.guard(function () {
+          return H.apiPost('/api/customer/change-password', { currentPassword: f.currentPassword.value, newPassword: f.newPassword.value });
+        }, 'غُيّرت كلمة المرور بنجاح');
+        if (r) f.reset();
       });
       return;
     }

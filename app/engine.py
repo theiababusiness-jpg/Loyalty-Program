@@ -24,14 +24,15 @@ from .util import (
 
 
 class ApiError(Exception):
-    def __init__(self, status, message):
+    def __init__(self, status, message, code=None):
         super().__init__(message)
         self.status = status
         self.message = message
+        self.code = code
 
 
-def err(status, message):
-    raise ApiError(status, message)
+def err(status, message, code=None):
+    raise ApiError(status, message, code)
 
 
 # ------------------------------------------------------------------ helpers

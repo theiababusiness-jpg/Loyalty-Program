@@ -18,7 +18,7 @@ SESSION_DAYS = 7
 
 
 # ------------------------------------------------------------------ auth
-def create_session(conn, kind, user_id=None, customer_id=None, tenant_id=None):
+def create_session(conn, kind, user_id=None, customer_id=None, tenant_id=None, days=None):
     token = security.new_token()
     conn.execute(
         "INSERT INTO sessions(token_hash,kind,user_id,customer_id,tenant_id,expires_at,created_at)"
@@ -29,7 +29,7 @@ def create_session(conn, kind, user_id=None, customer_id=None, tenant_id=None):
             user_id,
             customer_id,
             tenant_id,
-            (now_dt() + timedelta(days=SESSION_DAYS)).isoformat(timespec="seconds"),
+            (now_dt() + timedelta(days=days or SESSION_DAYS)).isoformat(timespec="seconds"),
             now_iso(),
         ),
     )
@@ -110,12 +110,16 @@ def session_tenant(conn, session):
 
 
 def memberships_of(conn, phone):
+    canonical = normalize_phone(phone)
+    digits = "".join(c for c in canonical if c.isdigit())
     rows = conn.execute(
         "SELECT c.*, t.name tenant_name, t.status tenant_status, t.services_json, "
         "t.theme_json, t.code_prefix, t.currency tenant_currency "
-        "FROM customers c JOIN tenants t ON t.id=c.tenant_id WHERE c.phone=? AND c.active=1 ORDER BY c.id",
-        (phone,),
+        "FROM customers c JOIN tenants t ON t.id=c.tenant_id "
+        "WHERE c.phone LIKE ? AND c.active=1 ORDER BY c.id",
+        ("%" + digits[-9:],),
     ).fetchall()
+    rows = [r for r in rows if normalize_phone(r["phone"]) == canonical]
     out = []
     for r in rows:
         services = serializers._loads(r["services_json"], {})
@@ -288,6 +292,122 @@ def dispatch(conn, method, path, query_string, headers, body):
             conn.execute("UPDATE otps SET used=1 WHERE id=?", (row["id"],))
             token = create_session(
                 conn, "customer", customer_id=first["customerId"], tenant_id=first["tenantId"]
+            )
+        sess = authenticate(conn, {"Authorization": "Bearer " + token})
+        return 200, {"token": token, "me": me_payload(conn, sess)}
+
+    # ---- دخول العميل بكلمة المرور (تسجيل ذاتي + تفعيل أول مرة + تذكّرني)
+    if parts == ["api", "customer", "tenants"] and method == "GET":
+        items = []
+        for t in conn.execute("SELECT * FROM tenants ORDER BY id").fetchall():
+            ser = serializers.tenant_ser(t)
+            if t["status"] == "suspended" or not ser["services"].get("customer_app"):
+                continue
+            items.append({
+                "id": t["id"], "name": t["name"], "codePrefix": ser["codePrefix"],
+                "logo": ser["theme"].get("logo") or "و", "brand": ser["theme"].get("brand") or "#475569",
+            })
+        return 200, {"items": items}
+
+    if parts == ["api", "customer", "register"] and method == "POST":
+        try:
+            tenant_id = int(body.get("tenantId") or 0)
+        except (TypeError, ValueError):
+            tenant_id = 0
+        tenant_row = engine.get_tenant(conn, tenant_id)
+        tser = serializers.tenant_ser(tenant_row)
+        if tenant_row["status"] == "suspended" or not tser["services"].get("customer_app"):
+            err(403, "التسجيل الذاتي غير متاح لهذا النشاط حالياً")
+        name = body_str(body, "name", "الاسم")
+        phone = normalize_phone(body_str(body, "phone", "رقم الجوال"))
+        if not is_valid_phone(phone):
+            err(400, "رقم الجوال غير صحيح")
+        password = str(body.get("password") or "")
+        if len(password) < 8:
+            err(400, "كلمة المرور يجب أن تكون 8 أحرف على الأقل")
+        with db.write_tx(conn):
+            result = engine.create_customer(
+                conn, tenant_row, {"name": name, "phone": phone}, actor="تسجيل ذاتي", welcome=True
+            )
+            cid = result["customer"]["id"]
+            conn.execute(
+                "UPDATE customers SET pass_hash=? WHERE id=?",
+                (security.hash_password(password), cid),
+            )
+            token = create_session(
+                conn, "customer", customer_id=cid, tenant_id=tenant_id,
+                days=30 if body.get("rememberMe") else SESSION_DAYS,
+            )
+        sess = authenticate(conn, {"Authorization": "Bearer " + token})
+        return 201, {"token": token, "me": me_payload(conn, sess)}
+
+    if parts == ["api", "customer", "set-password"] and method == "POST":
+        phone = normalize_phone(body_str(body, "phone", "رقم الجوال"))
+        membership = body_str(body, "membership", "رقم العضوية").upper()
+        password = str(body.get("newPassword") or "")
+        if len(password) < 8:
+            err(400, "كلمة المرور يجب أن تكون 8 أحرف على الأقل")
+        row = conn.execute(
+            "SELECT c.*, t.status tenant_status, t.services_json FROM customers c "
+            "JOIN tenants t ON t.id=c.tenant_id WHERE lower(c.membership)=lower(?)",
+            (membership,),
+        ).fetchone()
+        if row is None:
+            err(404, "رقم العضوية غير موجود")
+        if normalize_phone(row["phone"]) != phone:
+            err(400, "رقم الجوال لا يطابق رقم العضوية هذا")
+        if not row["active"]:
+            err(403, "حساب العضوية معطّل من النشاط")
+        tser = serializers.tenant_ser(engine.get_tenant(conn, row["tenant_id"]))
+        if row["tenant_status"] == "suspended" or not tser["services"].get("customer_app"):
+            err(403, "تطبيق العميل موقوف من الإدارة لهذا النشاط")
+        if row["pass_hash"]:
+            err(400, "هذا الحساب لديه كلمة مرور بالفعل — سجّل دخوله مباشرة")
+        with db.write_tx(conn):
+            conn.execute(
+                "UPDATE customers SET pass_hash=? WHERE id=?",
+                (security.hash_password(password), row["id"]),
+            )
+            engine.audit(conn, row["tenant_id"], row["name"], "تفعيل كلمة مرور عميل", row["membership"])
+            token = create_session(
+                conn, "customer", customer_id=row["id"], tenant_id=row["tenant_id"],
+                days=30 if body.get("rememberMe") else SESSION_DAYS,
+            )
+        sess = authenticate(conn, {"Authorization": "Bearer " + token})
+        return 200, {"token": token, "me": me_payload(conn, sess)}
+
+    if parts == ["api", "auth", "customer-password"] and method == "POST":
+        phone = normalize_phone(body_str(body, "phone", "رقم الجوال"))
+        password = str(body.get("password") or "")
+        if not password:
+            err(400, "كلمة المرور مطلوبة")
+        digits = "".join(c for c in phone if c.isdigit())
+        rows = conn.execute(
+            "SELECT c.* FROM customers c WHERE c.active=1 AND c.phone LIKE ?",
+            ("%" + digits[-9:],),
+        ).fetchall()
+        candidates = [r for r in rows if normalize_phone(r["phone"]) == phone]
+        if not candidates:
+            err(404, "رقم الجوال غير مسجل — أنشئ حساباً جديداً من تبويب إنشاء الحساب")
+        matched, has_unset = None, False
+        for c in candidates:
+            tser = serializers.tenant_ser(engine.get_tenant(conn, c["tenant_id"]))
+            if tser["status"] == "suspended" or not tser["services"].get("customer_app"):
+                continue
+            if not c["pass_hash"]:
+                has_unset = True
+                continue
+            if security.verify_password(password, c["pass_hash"]):
+                matched = c
+                break
+        if matched is None:
+            if has_unset:
+                err(401, "هذا الحساب لم يُفعّل كلمة مرور بعد — فعّلها أولاً برقم العضوية", code="password_not_set")
+            err(401, "بيانات الدخول غير صحيحة")
+        with db.write_tx(conn):
+            token = create_session(
+                conn, "customer", customer_id=matched["id"], tenant_id=matched["tenant_id"],
+                days=30 if body.get("rememberMe") else SESSION_DAYS,
             )
         sess = authenticate(conn, {"Authorization": "Bearer " + token})
         return 200, {"token": token, "me": me_payload(conn, sess)}
@@ -1514,6 +1634,21 @@ def _customer_routes(conn, method, parts, query, body, session):
         sql += " ORDER BY t.id DESC LIMIT 100"
         rows = conn.execute(sql, params).fetchall()
         return 200, {"items": [serializers.tx_ser(r) for r in rows], "filter": filt}
+
+    if parts == ["api", "customer", "change-password"] and method == "POST":
+        new_password = str(body.get("newPassword") or "")
+        if len(new_password) < 8:
+            err(400, "كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل")
+        current = str(body.get("currentPassword") or "")
+        if cust["pass_hash"] and not security.verify_password(current, cust["pass_hash"]):
+            err(401, "كلمة المرور الحالية غير صحيحة")
+        with db.write_tx(conn):
+            conn.execute(
+                "UPDATE customers SET pass_hash=? WHERE id=?",
+                (security.hash_password(new_password), cust["id"]),
+            )
+            engine.audit(conn, tenant_row["id"], cust["name"], "تغيير كلمة مرور عميل", cust["membership"])
+        return 200, {"ok": True}
 
     if parts == ["api", "customer", "profile"] and method == "PATCH":
         name = str(body.get("name") or "").strip()

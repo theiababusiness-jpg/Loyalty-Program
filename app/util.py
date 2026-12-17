@@ -52,4 +52,14 @@ def is_valid_phone(phone):
 
 
 def normalize_phone(phone):
-    return re.sub(r"[\s\-()]", "", str(phone or "").strip())
+    """تطبيع الجوال السعودي لصيغة وطنية واحدة 05xxxxxxxx.
+
+    يقبل ‎+9665xxxxxxxx و‎9665xxxxxxxx و‎5xxxxxxxx و‎05xxxxxxxx ويدمجها كلها.
+    """
+    cleaned = re.sub(r"[\s\-()]", "", str(phone or "").strip())
+    m = re.match(r"^(?:\+966|966)(5\d{8})$", cleaned)
+    if m:
+        return "0" + m.group(1)
+    if re.match(r"^5\d{8}$", cleaned):
+        return "0" + cleaned
+    return cleaned

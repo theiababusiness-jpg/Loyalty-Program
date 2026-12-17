@@ -185,6 +185,37 @@ def main():
     # محفظة العميل تشمل الدفعات والحملة النشطة
     assert "batches" in wallet["customer"] and len(wallet["customer"]["batches"]) >= 1, wallet
 
+    # دخول العميل بكلمة المرور: تسجيل ذاتي + تفعيل أول مرة + تذكّرني + تغيير
+    _, public_tenants = call(conn, "GET", "/api/customer/tenants")
+    assert any(t["codePrefix"] == "NKH" for t in public_tenants["items"]), public_tenants
+    _, reg = call(conn, "POST", "/api/customer/register",
+                  {"tenantId": 1, "name": "عميل جديد", "phone": "+966555000777", "password": "pass1234"})
+    assert reg["me"]["customer"]["membership"] == "NKH-100004", reg
+    assert reg["me"]["customer"]["phone"] == "0555000777", reg
+    expect_error(lambda: call(conn, "POST", "/api/customer/register",
+                              {"tenantId": 1, "name": "مكرر", "phone": "0555000777", "password": "pass1234"}), 400)
+    expect_error(lambda: call(conn, "POST", "/api/auth/customer-password",
+                              {"phone": "0555000777", "password": "wrongpass"}), 401)
+    _, pw_login = call(conn, "POST", "/api/auth/customer-password",
+                       {"phone": "555000777", "password": "pass1234", "rememberMe": True})
+    assert pw_login["me"]["customer"]["id"] == reg["me"]["customer"]["id"], pw_login
+    # تفعيل أول مرة لعميل أنشأه المدير بلا كلمة مرور (محمد NKH-100002)
+    msg = expect_error(lambda: call(conn, "POST", "/api/auth/customer-password",
+                                    {"phone": "0555000102", "password": "whatever1"}), 401)
+    assert "لم يُفعّل" in msg, msg
+    _, claimed = call(conn, "POST", "/api/customer/set-password",
+                      {"phone": "0555000102", "membership": "NKH-100002", "newPassword": "claim123"})
+    assert claimed["me"]["customer"]["membership"] == "NKH-100002", claimed
+    expect_error(lambda: call(conn, "POST", "/api/customer/set-password",
+                              {"phone": "0555000102", "membership": "NKH-100002", "newPassword": "claim456"}), 400)
+    _, changed = call(conn, "POST", "/api/customer/change-password",
+                      {"currentPassword": "claim123", "newPassword": "newpass99"},
+                      token=claimed["token"])
+    assert changed["ok"], changed
+    _, relogin = call(conn, "POST", "/api/auth/customer-password",
+                      {"phone": "0555000102", "password": "newpass99"})
+    assert relogin["me"]["customer"]["id"] == claimed["me"]["customer"]["id"], relogin
+
     # تصدير واستيراد نسخة احتياطية يحافظ على code_prefix
     _, exported = call(conn, "GET", "/api/backup/export", token=etoken)
     assert "code_prefix" in exported["tables"]["tenants"][0], exported["tables"]["tenants"][0]

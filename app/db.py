@@ -9,7 +9,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from . import constants, security
-from .util import add_days, iso, now_dt, now_iso
+from .util import add_days, iso, normalize_phone, now_dt, now_iso
 
 SCHEMA_VERSION = "1"
 
@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS customers (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   tenant_id INTEGER NOT NULL REFERENCES tenants(id),
   name TEXT NOT NULL, phone TEXT NOT NULL, membership TEXT NOT NULL DEFAULT '',
+  pass_hash TEXT,
   points REAL NOT NULL DEFAULT 0, stamps INTEGER NOT NULL DEFAULT 0,
   lifetime REAL NOT NULL DEFAULT 0, spent REAL NOT NULL DEFAULT 0,
   visits INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1,
@@ -174,6 +175,21 @@ def _migrate_memberships(conn):
     cols = [r["name"] for r in conn.execute("PRAGMA table_info(tenants)").fetchall()]
     if "code_prefix" not in cols:
         conn.execute("ALTER TABLE tenants ADD COLUMN code_prefix TEXT NOT NULL DEFAULT ''")
+    cust_cols = [r["name"] for r in conn.execute("PRAGMA table_info(customers)").fetchall()]
+    if "pass_hash" not in cust_cols:
+        conn.execute("ALTER TABLE customers ADD COLUMN pass_hash TEXT")
+    # توحيد صيغ الجوالات المخزنة (05xxxxxxxx) حتى يعمل الدخول بأي صيغة دولية
+    for c in conn.execute("SELECT id, tenant_id, phone FROM customers").fetchall():
+        canonical = normalize_phone(c["phone"])
+        if canonical != c["phone"]:
+            dup = conn.execute(
+                "SELECT id FROM customers WHERE tenant_id=? AND phone=? AND id!=?",
+                (c["tenant_id"], canonical, c["id"]),
+            ).fetchone()
+            if not dup:
+                conn.execute(
+                    "UPDATE customers SET phone=? WHERE id=?", (canonical, c["id"])
+                )
     tenants = conn.execute("SELECT * FROM tenants ORDER BY id").fetchall()
     for t in tenants:
         if not (t["code_prefix"] or "").strip():

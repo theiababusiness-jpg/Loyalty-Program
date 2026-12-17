@@ -83,7 +83,10 @@ class Handler(BaseHTTPRequestHandler):
             status, obj = api.dispatch(conn, method, parsed.path, parsed.query, headers, body)
             self._send_json(status, obj)
         except ApiError as exc:
-            self._send_json(exc.status, {"error": exc.message})
+            payload = {"error": exc.message}
+            if getattr(exc, "code", None):
+                payload["code"] = exc.code
+            self._send_json(exc.status, payload)
         except Exception:  # لا تُسرّب التفاصيل للعميل؛ التفاصيل في سجل الخادم
             traceback.print_exc()
             self._send_json(500, {"error": "حدث خطأ داخلي في الخادم"})

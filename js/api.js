@@ -46,7 +46,10 @@
         H.setToken('', portal); H.me = null;
         if (H.showLogin) H.showLogin(portal);
       }
-      throw new Error(msg);
+      var httpErr = new Error(msg);
+      httpErr.code = (data && data.code) || null;
+      httpErr.status = res.status;
+      throw httpErr;
     }
     return data;
   };
