@@ -1,0 +1,116 @@
+/* components.css — بطاقات مقاييس بهرمية واضحة، Skeleton Shimmer، رفع ملفات، رسوم بيانية، QR/باركود */
+/* المهارة 1: التسلسل البصري والسياق لكل رقم */
+.metric{display:flex; flex-direction:column; justify-content:space-between; min-width:0}
+.metric-head{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.metric .label{color:var(--muted); font-size:13px; font-weight:500}
+.metric .value{font-size:clamp(20px, 2.2vw, 24px); font-weight:600; margin:6px 0 4px; line-height:1.2; overflow-wrap:anywhere}
+.primary .value{font-size:clamp(28px, 3.6vw, 40px); font-weight:700}
+.metric-foot{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px; flex-wrap:wrap}
+.sparkline{width:76px; height:24px; flex:0 0 auto; display:block}
+.sparkline polyline{fill:none; stroke:var(--brand); stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+
+/* المهارة 3: Skeleton + Shimmer */
+.skeleton{position:relative; overflow:hidden; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:var(--pad)}
+.sk-line{height:14px; border-radius:7px; background:#e2e8f0; margin:8px 0; position:relative; overflow:hidden}
+body.dark .sk-line{background:#233044}
+.sk-line.w40{width:40%}.sk-line.w60{width:60%}.sk-line.w80{width:80%}.sk-line.h36{height:34px; width:55%}
+.sk-line::after{
+  content:""; position:absolute; inset:0; transform:translateX(-100%);
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+  animation:shimmer 1.2s infinite;
+}
+body.dark .sk-line::after{background:linear-gradient(90deg, transparent, rgba(255,255,255,.1), transparent)}
+@keyframes shimmer{100%{transform:translateX(100%)}}
+
+/* المهارة 4: شريط السؤال التحليلي والرؤى المدمجة */
+.ask-bar{display:flex; gap:8px; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:10px 12px; margin-bottom:14px}
+.ask-bar input{border:0; padding:6px 4px; background:transparent}
+.ask-bar input:focus{outline:none}
+.insight-item{display:flex; align-items:flex-start; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); font-size:13.5px}
+.insight-item:last-child{border-bottom:0}
+.spike-box{margin-top:10px; padding:9px 12px; border-radius:10px; border:1px solid var(--border); background:color-mix(in srgb,var(--brand) 6%,var(--surface)); font-size:13px}
+.forecast-box{margin-top:10px; padding:12px; border-radius:10px; border:1px solid var(--border); background:var(--bg)}
+
+/* المهارة 2: تجربة رفع الملفات (Drop Zone + Circular Progress + Batch List + Hover Metadata) */
+.dropzone{
+  border:2px dashed var(--border); border-radius:var(--radius); padding:18px; text-align:center;
+  background:var(--surface); transition:border-color .15s, background-color .15s; cursor:pointer;
+}
+.dropzone.dragover{
+  border-color:var(--brand); background:color-mix(in srgb,var(--brand) 7%,var(--surface));
+}
+.dropzone-title{font-weight:700; font-size:15px}
+.upload-summary{display:flex; justify-content:space-between; align-items:center; font-size:13px; margin:10px 0 6px; font-weight:600}
+.upload-list{display:grid; gap:8px; margin-top:8px}
+.upload-item{
+  border:1px solid var(--border); border-radius:12px; padding:10px 12px; background:var(--surface);
+  display:grid; grid-template-columns:42px 1fr auto; gap:10px; align-items:center; position:relative;
+}
+.circular-prog{width:40px; height:40px; position:relative; display:grid; place-items:center}
+.circular-prog svg{width:40px; height:40px; transform:rotate(-90deg)}
+.circular-prog circle{fill:none; stroke-width:3.5}
+.circular-prog .track{stroke:var(--border)}
+.circular-prog .fill{stroke:var(--brand); transition:stroke-dashoffset .2s}
+.circular-prog span{position:absolute; font-size:10px; font-weight:700}
+.file-meta-wrap{position:relative; min-width:0}
+.file-meta-wrap .file-name{font-weight:600; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block}
+.file-meta-card{
+  display:none; position:absolute; bottom:110%; inset-inline-start:0; z-index:70;
+  background:#17202a; color:#fff; padding:9px 12px; border-radius:10px; font-size:12px;
+  min-width:220px; box-shadow:var(--shadow-lift); line-height:1.5;
+}
+.file-meta-wrap:hover .file-meta-card{display:block}
+.upload-bar-mini{height:5px; border-radius:99px; background:#e5e7eb; overflow:hidden; margin-top:5px}
+body.dark .upload-bar-mini{background:#233044}
+.upload-bar-mini>div{height:100%; background:var(--brand); transition:width .2s}
+
+.stamps{display:flex; gap:9px; flex-wrap:wrap; margin:13px 0}
+.stamp{width:48px; height:48px; border-radius:50%; border:2px dashed var(--border); display:grid; place-items:center; color:var(--muted); font-weight:700}
+.stamp.filled{background:var(--brand); border-color:var(--brand); color:#fff}
+.progress{height:9px; background:#e5e7eb; border-radius:99px; overflow:hidden}
+body.dark .progress{background:#233044}
+.progress>div{height:100%; background:var(--brand); transition:width .3s}
+
+/* رسم بياني بالأعمدة (لون واحد ثابت — المهارة 1) */
+.bars{display:grid; gap:9px; margin-top:10px}
+.bar-row{display:grid; grid-template-columns:110px 1fr 110px; gap:10px; align-items:center; font-size:13px}
+.bar-track{height:11px; background:#e5e7eb; border-radius:99px; overflow:hidden}
+body.dark .bar-track{background:#233044}
+.bar-fill{height:100%; background:var(--brand); border-radius:99px; min-width:2px}
+.bar-fill.peak{outline:2px solid color-mix(in srgb,var(--brand) 35%,transparent)}
+.bar-val{text-align:left; font-weight:600; white-space:nowrap}
+
+/* QR و Code128 على خلفية بيضاء دائماً لضمان المسح في كل الثيمات */
+.qrbox{background:#ffffff; border:1px solid #e5e7eb; border-radius:14px; padding:12px; display:inline-block; line-height:0}
+.qrbox svg{width:min(200px,70vw); height:auto}
+.barcode-box{background:#ffffff; border:1px solid #e5e7eb; border-radius:10px; padding:8px 12px; display:inline-block; line-height:0}
+.barcode-svg{width:min(280px,76vw); height:54px; display:block}
+.qr-fallback{font-weight:800; letter-spacing:2px; padding:20px; direction:ltr}
+
+.list-line{border-bottom:1px solid var(--border); padding:10px 0}
+.list-line:last-child{border-bottom:0}
+.unread-dot{display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--brand); margin-inline-end:7px; vertical-align:1px}
+.notif-row.is-unread{cursor:pointer}
+.notif-row.is-unread:hover{background:color-mix(in srgb,var(--brand) 4%,transparent)}
+.code-chip{font-family:ui-monospace,Consolas,monospace; font-weight:700; letter-spacing:1px; direction:ltr; unicode-bidi:embed}
+.chips{display:flex; gap:6px; flex-wrap:wrap}
+.chip{padding:6px 13px; border-radius:99px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:13px}
+.chip.on{background:var(--brand); color:#fff; border-color:var(--brand); font-weight:700}
+.scan-video{width:100%; border-radius:12px; background:#000}
+.kbd-hint{font-size:12px; color:var(--muted)}
+.perm-chip{font-size:11.5px}
+
+/* بطاقة عضوية وقسيمة جائزة رسمية (شاشة وطباعة) */
+.membership-card{border:1px solid var(--border); border-radius:14px; padding:20px; text-align:center; background:var(--surface); margin:12px auto; max-width:340px}
+.mc-head{display:flex; align-items:center; gap:10px; text-align:right; margin-bottom:14px}
+.mc-tenant{font-weight:800; font-size:17px}
+.mc-codes{display:grid; gap:12px; justify-items:center}
+.mc-code{font-size:21px; margin-top:10px}
+.mc-name{font-weight:700; font-size:16px; margin:4px 0 2px}
+#printArea{display:none}
+@media print{
+  body.app-printing>*:not(#printArea){display:none !important}
+  body.app-printing #printArea{display:block !important}
+  body.app-printing{background:#fff}
+  .membership-card{border-color:#999; box-shadow:none; margin:24px auto}
+}

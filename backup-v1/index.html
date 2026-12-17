@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منصة الولاء SaaS</title>
+<style>
+:root{--brand:#475569;--brand2:#94a3b8;--bg:#eef1f4;--surface:#ffffff;--text:#17202a;--muted:#687482;--border:#dde3e8;--ok:#15803d;--bad:#b91c1c;--radius:18px;--fs:15.5px;--pad:20px}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:var(--fs);line-height:1.55;color:var(--text);
+background:radial-gradient(900px 520px at 88% -10%,color-mix(in srgb,var(--brand) 26%,transparent),transparent 62%),radial-gradient(820px 520px at -5% 112%,color-mix(in srgb,var(--brand2) 22%,transparent),transparent 62%),var(--bg);min-height:100vh}
+body.flat{--surface:#fff}body.flat .card,body.flat aside,body.flat .bottomnav{backdrop-filter:none;background:#fff}
+body.dark{--bg:#10161d;--surface:#1b242f;--text:#eef3f7;--muted:#a7b4c0;--border:#2c3947}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.btn{background:var(--brand);color:#fff;border:1px solid color-mix(in srgb,#fff 35%,transparent);border-radius:12px;padding:10px 18px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 18px color-mix(in srgb,var(--brand) 30%,transparent)}
+.btn.ghost{background:color-mix(in srgb,var(--surface) 65%,transparent);color:var(--text);border:1px solid var(--border);box-shadow:none}
+.btn.small{padding:6px 12px;font-size:13px}.btn.danger{background:transparent;color:var(--bad);border:1px solid var(--border);box-shadow:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:color-mix(in srgb,var(--surface) 78%,transparent);color:var(--text)}
+label{font-size:13px;color:var(--muted);display:block;margin:0 0 5px}
+.card{background:color-mix(in srgb,var(--surface) 68%,transparent);backdrop-filter:blur(18px) saturate(1.55);-webkit-backdrop-filter:blur(18px) saturate(1.55);
+border:1px solid color-mix(in srgb,#fff 55%,var(--border));border-radius:var(--radius);padding:var(--pad);box-shadow:0 10px 30px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.65)}
+.muted{color:var(--muted);font-size:13px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.primary{grid-column:span 2}.metric .label{color:var(--muted);font-size:13px}.metric .value{font-size:25px;font-weight:800;margin:5px 0}
+.primary .value{font-size:40px}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--brand) 14%,transparent);color:var(--brand)}
+.badge.ok{background:#dcfce7;color:var(--ok)}.badge.bad{background:#fee2e2;color:var(--bad)}.badge.flatb{background:#eef2f5;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 7px;border-bottom:1px solid var(--border);text-align:right;vertical-align:middle}
+th{color:var(--muted);font-size:12px}.trunc{max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+.info{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1px solid var(--border);color:var(--muted);font-size:11px;cursor:help;position:relative;vertical-align:middle}
+.info:hover::after,.info:focus::after{content:attr(data-tip);position:absolute;bottom:130%;inset-inline-start:-8px;background:#17202a;color:#fff;padding:7px 10px;border-radius:9px;font-size:12px;white-space:nowrap;z-index:60;font-weight:400}
+#loginWrap{min-height:100vh;display:grid;place-items:center;padding:20px}.login{width:min(460px,100%)}
+.portal-card{display:block;width:100%;text-align:right;text-decoration:none;color:var(--text);border:1px solid var(--border);border-radius:var(--radius);padding:17px;margin-top:11px;background:color-mix(in srgb,var(--surface) 68%,transparent);backdrop-filter:blur(16px)}
+.portal-card b{font-size:18px}.portal-card:hover{border-color:var(--brand)}
+#app{display:none;grid-template-columns:252px 1fr;min-height:100vh}
+aside{background:color-mix(in srgb,var(--surface) 62%,transparent);backdrop-filter:blur(20px) saturate(1.55);border-inline-end:1px solid var(--border);padding:20px 15px;position:sticky;top:0;height:100vh;overflow:auto}
+aside.darkside{background:#17202a;color:#eef3f7}aside.darkside nav button{color:#dbe5ee}
+.brand{font-size:21px;font-weight:800;color:var(--brand);display:flex;gap:9px;align-items:center}
+.logo{width:38px;height:38px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800}
+.role{font-size:12px;color:var(--muted);margin:5px 0 18px}nav{display:grid;gap:5px}
+nav button{text-align:right;background:none;border:0;padding:10px 12px;border-radius:11px;color:var(--text)}
+nav button.active{background:color-mix(in srgb,var(--brand) 16%,transparent);color:var(--brand);font-weight:800}
+main{padding:24px;max-width:1280px;width:100%;margin:auto}.topbar{display:flex;gap:13px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.topbar h1{font-size:25px;margin:0}.section{font-size:18px;margin:22px 0 11px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;margin-bottom:13px}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:9px;border-radius:11px;border:1px solid var(--border);background:transparent;color:var(--text)}
+.seg button.on{background:var(--brand);color:#fff;font-weight:800}
+.switch{position:relative;width:48px;height:27px;flex:0 0 auto}.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.switch i{position:absolute;inset:0;background:#cbd5e1;border-radius:99px;transition:.2s}.switch i::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:21px;height:21px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked+i{background:var(--brand)}.switch input:checked+i::after{transform:translateX(-21px)}
+.stamps{display:flex;gap:9px;flex-wrap:wrap;margin:13px 0}.stamp{width:50px;height:50px;border-radius:50%;border:2px dashed var(--border);display:grid;place-items:center;color:var(--muted);font-weight:700}
+.stamp.filled{background:var(--brand);border-color:var(--brand);color:#fff}
+.progress{height:10px;background:#e6ebef;border-radius:99px;overflow:hidden}.progress>div{height:100%;background:var(--brand)}
+#toast{position:fixed;bottom:22px;inset-inline-start:22px;background:#17202a;color:#fff;padding:13px 18px;border-radius:13px;display:none;z-index:80;max-width:440px;box-shadow:0 12px 32px rgba(0,0,0,.25)}
+body.customer #app{grid-template-columns:1fr}body.customer aside{display:none}body.customer main{max-width:560px;padding:18px 14px 104px}
+.bottomnav{display:none}body.customer .bottomnav{display:flex;position:fixed;bottom:14px;inset-inline:14px;z-index:50;gap:4px;padding:8px;border-radius:22px;
+background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(20px) saturate(1.6);border:1px solid color-mix(in srgb,#fff 55%,var(--border));box-shadow:0 14px 36px rgba(15,23,42,.16)}
+.bottomnav button{flex:1;background:none;border:0;padding:9px 2px;border-radius:15px;color:var(--muted);font-size:12.5px}
+.bottomnav button.active{background:color-mix(in srgb,var(--brand) 16%,transparent);color:var(--brand);font-weight:800}
+.qrbox{background:#fff;border-radius:16px;padding:14px;display:inline-block}.barcode{display:flex;gap:2px;align-items:stretch;height:54px;justify-content:center}
+.barcode i{background:#17202a;display:block}
+@media(max-width:900px){#app{grid-template-columns:1fr}aside{position:static;height:auto}.grid,.grid2{grid-template-columns:1fr}.primary{grid-column:span 1}main{padding:16px}}
+</style></head><body>
+<div id="loginWrap"><div class="card login" id="loginBox"></div></div>
+<div id="app"><aside id="side"></aside><main><div class="topbar" id="topbar"></div><div id="view"></div></main></div>
+<nav class="bottomnav" id="bottomnav"></nav><div id="toast"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const dateAr=s=>{const d=new Date(s);return d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()};
+const info=t=>` <span class="info" tabindex="0" data-tip="${esc(t)}">i</span>`;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',4500)}
+const SERVICES={points:'نظام النقاط',stamps:'نظام الأختام',rewards:'الجوائز',tiers:'مستويات العضوية',customer_app:'تطبيق العميل',notifications:'الإشعارات',import:'استيراد العملاء',manual_adjust:'التعديل اليدوي',reverse:'عكس العمليات'};
+const PLANS={basic:{label:'أساسية',customers:200,staff:3},pro:{label:'احترافية',customers:2000,staff:15},enterprise:{label:'مؤسسات',customers:100000,staff:200}};
+const PRESETS={cafe:{label:'مقهى',brand:'#7c4a21',brand2:'#c89b6a'},restaurant:{label:'مطعم',brand:'#b45309',brand2:'#f59e0b'},retail:{label:'متجر تجزئة',brand:'#0f766e',brand2:'#2dd4bf'},salon:{label:'صالون وخدمات',brand:'#9d4e6e',brand2:'#e8a2bf'},general:{label:'نشاط عام',brand:'#2563eb',brand2:'#93c5fd'}};
+function theme(type,name){const p=PRESETS[type]||PRESETS.general;return{brandName:name,logo:name.trim()[0]||'و',brand:p.brand,brand2:p.brand2,template:'glass',sidebar:'glass',bg:'light',radius:18,density:'comfortable',font:15.5}}
+function seed(){
+ const mk=(id,name,type,plan,status,percent,off=[])=>({id,name,type,plan,status,
+  theme:theme(type,name),services:Object.fromEntries(Object.keys(SERVICES).map(k=>[k,!off.includes(k)])),
+  points:{percent,value:1,min:0,rounding:'floor',max:0,expiry:365},stamps:{target:8,per:1,min:20}});
+ const tenants=[mk(1,'مقهى النخبة','cafe','pro','active',2),mk(2,'مطعم الدار','restaurant','pro','active',3,['stamps']),mk(3,'صالون لمسة','salon','basic','trial',5)];
+ const staff=[{id:1,tenantId:1,name:'مدير النخبة',email:'manager@loyalty.local',pass:'123456',role:'manager',active:true,perms:{earn:1,redeem:1,adjust:1,reverse:1,reports:1}},
+  {id:2,tenantId:2,name:'مدير الدار',email:'dar@loyalty.local',pass:'123456',role:'manager',active:true,perms:{earn:1,redeem:1,adjust:1,reverse:1,reports:1}},
+  {id:3,tenantId:3,name:'مديرة لمسة',email:'lamsa@loyalty.local',pass:'123456',role:'manager',active:true,perms:{earn:1,redeem:1,adjust:1,reverse:1,reports:1}},
+  {id:4,tenantId:1,name:'كاشير النخبة',email:'cashier@loyalty.local',pass:'123456',role:'staff',active:true,perms:{earn:1,redeem:1,adjust:0,reverse:0,reports:0}}];
+ const cust=(id,t,name,phone,pts,st,spent)=>({id,tenantId:t,name,phone,membership:'LY-'+(100000+id),points:pts,stamps:st,lifetime:pts+400,spent,visits:st+4,active:true});
+ const customers=[cust(1,1,'سارة العتيبي','0555000101',124,6,6200),cust(2,1,'محمد الشمري','0555000102',42,3,2100),cust(3,1,'نورة القحطاني','0555000103',315,8,15750),
+  cust(4,2,'سارة العتيبي','0555000101',86,0,2866),cust(5,2,'خالد المطيري','0555000104',25,0,833),
+  cust(6,3,'سارة العتيبي','0555000101',60,2,1200),cust(7,3,'ريم الدوسري','0555000105',18,1,360)];
+ const rewards=[
+  {id:1,tenantId:1,name:'قهوة مجانية',mode:'stamps',cost:8,benefitType:'amount',benefitValue:1,unit:'منتج مجاني',validity:30,active:true},
+  {id:2,tenantId:1,name:'خصم 20%',mode:'points',cost:100,benefitType:'percent',benefitValue:20,unit:'',validity:14,active:true},
+  {id:3,tenantId:1,name:'خصم 15 ر.س',mode:'points',cost:15,benefitType:'amount',benefitValue:15,unit:'ر.س',validity:30,active:true},
+  {id:4,tenantId:2,name:'خصم 10%',mode:'points',cost:50,benefitType:'percent',benefitValue:10,unit:'',validity:14,active:true},
+  {id:5,tenantId:3,name:'جلسة مجانية',mode:'stamps',cost:6,benefitType:'amount',benefitValue:1,unit:'منتج مجاني',validity:30,active:true}];
+ const tiers=[1,2,3].flatMap(t=>[{id:t*10+1,tenantId:t,name:'فضي',min:0,mult:1,benefits:'اكتساب أساسي'},{id:t*10+2,tenantId:t,name:'ذهبي',min:500,mult:1.25,benefits:'اكتساب إضافي 25%'}]);
+ const tx=[];let tid=1;const amounts=[420,510,465,690,840,920,610,560,730,880,1040,960,1180,1320];
+ amounts.forEach((a,i)=>{const c=customers[i%3];tx.push({id:tid++,tenantId:1,customerId:c.id,kind:'earn',amount:a,points:Math.floor(a*.02),stamps:1,invoice:'INV-'+(100+i),note:'شراء',status:'approved',at:new Date(Date.now()-(13-i)*864e5).toISOString()})});
+ return{tenants,staff,customers,rewards,tiers,tx,redemptions:[],notifications:[{id:1,tenantId:1,customerId:1,title:'أهلاً بك',body:'رصيدك 124 نقطة = 124 ر.س',at:new Date().toISOString()}],
+ audit:[{id:1,tenantId:null,action:'تهيئة المنصة',details:'بيانات تجريبية موسومة',at:new Date().toISOString()}],selectedTenant:1,seq:{tenant:4,staff:5,customer:8,reward:6,tx:tid,red:1,notif:2,audit:2,tier:40}};
+}
+let S;try{S=JSON.parse(localStorage.getItem('loyaltySaaS')||'null')}catch(e){}
+if(!S||!S.tenants){S=seed();save()}
+function save(){localStorage.setItem('loyaltySaaS',JSON.stringify(S))}
+let session=JSON.parse(sessionStorage.getItem('loyaltySession')||'null');
+let view='overview',selCustomer=null,scanLog=[],otp=null,rewardMode='stamps',benefitType='amount';
+const tenant=id=>S.tenants.find(t=>t.id===+id);
+const myTenant=()=>tenant(session.tenantId);
+const custById=id=>S.customers.find(c=>c.id===+id);
+function audit(tid,action,details){S.audit.unshift({id:S.seq.audit++,tenantId:tid,action,details,at:new Date().toISOString()})}
+function notify(tid,cid,title,body){const t=tenant(tid);if(t&&t.services.notifications)S.notifications.unshift({id:S.seq.notif++,tenantId:tid,customerId:cid,title,body,at:new Date().toISOString()})}
+function tierOf(c){return S.tiers.filter(t=>t.tenantId===c.tenantId&&c.lifetime>=t.min).sort((a,b)=>b.min-a.min)[0]}
+function applyTheme(th){const r=document.documentElement.style;
+ if(!th){r.setProperty('--brand','#475569');r.setProperty('--brand2','#94a3b8');document.body.className=session&&session.portal==='customer'?'customer':'';return}
+ r.setProperty('--brand',th.brand);r.setProperty('--brand2',th.brand2);r.setProperty('--radius',th.radius+'px');
+ r.setProperty('--fs',th.font+'px');r.setProperty('--pad',th.density==='compact'?'13px':'20px');
+ document.body.classList.toggle('flat',th.template==='flat');document.body.classList.toggle('dark',th.template==='dark'||th.bg==='dark')}
+/* ---------- الدخول والبوابات ---------- */
+function showLogin(portal){
+ session=null;sessionStorage.removeItem('loyaltySession');applyTheme(null);document.body.classList.remove('customer');
+ $('#app').style.display='none';$('#bottomnav').style.display='none';$('#loginWrap').style.display='grid';
+ const b=$('#loginBox');
+ if(!portal){b.innerHTML=`<div class="brand"><span class="logo">و</span>منصة الولاء <span class="badge flatb">تجريبي</span></div>
+  <h1 style="margin:12px 0 4px">اختر البوابة</h1>
+  <button class="portal-card" onclick="showLogin('engineer')"><b>الإدارة العليا (المهندس)</b><div class="muted">الأنشطة والخدمات والهوية والموظفون</div></button>
+  <button class="portal-card" onclick="showLogin('manager')"><b>إدارة العملاء</b><div class="muted">عمليات نشاطك وجوائزه وعملاؤه</div></button>
+  <button class="portal-card" onclick="showLogin('customer')"><b>تطبيق العميل</b><div class="muted">محفظتك وبطاقتك من جوالك</div></button>
+  <div style="height:14px"></div><button class="btn ghost small" onclick="resetDemo()">تصفير البيانات التجريبية</button>`;return}
+ if(portal==='customer'){b.innerHTML=`<div class="brand"><span class="logo">و</span>تطبيق العميل</div><h1>دخول العميل</h1>
+  <form onsubmit="otpSubmit(event)"><label>رقم الجوال${info('جرّب 0555000101')}</label><input id="otpPhone" value="0555000101" required>
+  <div id="otpWrap" style="display:none;margin-top:11px"><label>رمز التحقق</label><input id="otpCode" inputmode="numeric"></div>
+  <div style="height:14px"></div><button class="btn" style="width:100%" id="otpBtn">إرسال رمز التحقق</button>
+  <p class="muted" id="otpHint"></p></form>
+  <button class="btn ghost small" onclick="showLogin()">رجوع</button>`;return}
+ const demos=portal==='engineer'?[['engineer@loyalty.local','المهندس']]:S.staff.filter(x=>x.active).map(x=>[x.email,x.name+' — '+tenant(x.tenantId).name]);
+ b.innerHTML=`<div class="brand"><span class="logo">و</span>${portal==='engineer'?'الإدارة العليا (المهندس)':'إدارة العملاء'}</div><h1>تسجيل الدخول</h1>
+ <form onsubmit="loginSubmit(event,'${portal}')"><label>البريد الإلكتروني</label><input id="email" type="email" required>
+ <div style="height:11px"></div><label>كلمة المرور</label><input id="pass" type="password" required>
+ <div style="height:14px"></div><button class="btn" style="width:100%">دخول</button></form>
+ <div style="height:14px"></div><span class="muted">حسابات تجريبية — كلمة المرور 123456</span>
+ <div class="row" style="margin-top:8px">${demos.map(d=>`<button class="btn ghost small" onclick="demoFill('${d[0]}')">${esc(d[1])}</button>`).join('')}</div>
+ <div style="height:12px"></div><button class="btn ghost small" onclick="showLogin()">رجوع</button>`;
+}
+function demoFill(e){$('#email').value=e;$('#pass').value='123456'}
+function resetDemo(){if(confirm('تصفير كل البيانات التجريبية؟')){S=seed();save();showLogin();toast('تم التصفير')}}
+function loginSubmit(e,portal){e.preventDefault();const email=$('#email').value.trim().toLowerCase(),pass=$('#pass').value;
+ if(portal==='engineer'){if(email==='engineer@loyalty.local'&&pass==='123456'){session={portal};enter()}else toast('بيانات الدخول غير صحيحة');return}
+ const u=S.staff.find(x=>x.email===email&&x.pass===pass);
+ if(!u)return toast('بيانات الدخول غير صحيحة');
+ if(!u.active)return toast('حسابك معطّل من الإدارة العليا');
+ const t=tenant(u.tenantId);if(t.status==='suspended')return toast('اشتراك نشاطك موقوف من الإدارة العامة');
+ session={portal,staffId:u.id,tenantId:u.tenantId};enter()}
+function otpSubmit(e){e.preventDefault();const phone=$('#otpPhone').value.trim();
+ if(!otp){const mine=S.customers.filter(c=>c.phone===phone&&c.active);
+  if(!mine.length)return toast('رقم الجوال غير مسجل');
+  if(mine.every(c=>!tenant(c.tenantId).services.customer_app||tenant(c.tenantId).status==='suspended'))return toast('تطبيق العميل موقوف من الإدارة');
+  otp=String(Math.floor(100000+Math.random()*900000));$('#otpWrap').style.display='block';$('#otpBtn').textContent='دخول';
+  $('#otpHint').textContent='رمز تجريبي للمعاينة: '+otp;return}
+ if($('#otpCode').value.trim()!==otp)return toast('رمز التحقق غير صحيح');
+ otp=null;const mine=S.customers.filter(c=>c.phone===phone);
+ session={portal:'customer',phone,tenantId:mine[0].tenantId,customerId:mine[0].id};enter()}
+function logout(){session=null;sessionStorage.removeItem('loyaltySession');showLogin()}
+const NAV={engineer:[['overview','نظرة عامة'],['tenants','الأنشطة التجارية'],['services','الخدمات والصلاحيات'],['identity','هوية وتخصيص الواجهات'],['staff','موظفو المنشآت'],['audit','سجل التدقيق'],['connection','طريقة الوصل']],
+ manager:[['overview','نظرة عامة'],['customers','العملاء'],['ops','العمليات والمسح'],['rewards','الجوائز'],['points','إعدادات النقاط'],['stamps','الأختام والمستويات'],['reports','التقارير'],['notifs','الإشعارات'],['staffro','الموظفون']],
+ customer:[['memberships','عضوياتي'],['wallet','محفظتي'],['rewards','جوائز'],['card','بطاقتي'],['notifs','إشعارات'],['history','سجل']]};
+function enter(){sessionStorage.setItem('loyaltySession',JSON.stringify(session));
+ $('#loginWrap').style.display='none';$('#app').style.display='grid';
+ document.body.classList.toggle('customer',session.portal==='customer');
+ if(session.portal==='engineer')applyTheme(null);else applyTheme(myTenant().theme);
+ view=NAV[session.portal][0][0];render()}
+function go(v){view=v;render()}
+function shell(title){
+ const t=session.portal==='engineer'?null:myTenant();
+ const name=session.portal==='engineer'?'منصة الولاء':t.theme.brandName;
+ const role=session.portal==='engineer'?'المهندس — الإدارة العامة':session.portal==='manager'?t.name+' — إدارة العملاء':t.name;
+ $('#side').className=t&&t.theme.sidebar==='dark'?'darkside':'';
+ $('#side').innerHTML=`<div class="brand"><span class="logo">${esc(session.portal==='engineer'?'و':t.theme.logo)}</span>${esc(name)}</div>
+ <div class="role">${esc(role)} <span class="badge flatb">تجريبي</span></div>
+ <nav>${NAV[session.portal].map(n=>`<button class="${view===n[0]?'active':''}" onclick="go('${n[0]}')">${n[1]}</button>`).join('')}</nav>
+ <div style="height:16px"></div><button class="btn ghost small" onclick="logout()">تسجيل الخروج</button>`;
+ $('#bottomnav').innerHTML=NAV.customer.map(n=>`<button class="${view===n[0]?'active':''}" onclick="go('${n[0]}')">${n[1]}</button>`).join('');
+ let extra='';
+ if(session.portal==='engineer')extra=`<label style="margin:0">النشاط المحدد</label>
+  <select style="width:auto" onchange="S.selectedTenant=+this.value;save();render()">
+  ${S.tenants.map(x=>`<option value="${x.id}" ${x.id===S.selectedTenant?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;
+ $('#topbar').innerHTML=`<h1>${title}</h1>${extra}`;
+}
+function render(){const titles=Object.fromEntries(NAV[session.portal]);shell(titles[view]||'');
+ const fn={engineer:engView,manager:mgrView,customer:custView}[session.portal];fn();if(typeof earnPreview==='function'){earnPreview();payPreview()}}
+function metric(label,value,note,primary){return `<div class="card metric ${primary?'primary':''}"><div class="label">${label}</div><div class="value">${value}</div>${note?`<span class="muted">${note}</span>`:''}</div>`}
+function txTable(txs){if(!txs.length)return '<div class="empty">لا توجد عمليات بعد</div>';
+ const k={earn:'اكتساب',redeem:'استبدال/دفع',reverse:'عكس',adjust:'تعديل'};
+ return `<table><tr><th>العميل</th><th>النوع</th><th>المبلغ</th><th>نقاط</th><th>أختام</th><th>الفاتورة</th><th>التاريخ</th></tr>
+ ${txs.map(t=>`<tr><td class="trunc" title="${esc(custById(t.customerId)?.name||'')}">${esc(custById(t.customerId)?.name||'')}</td><td>${k[t.kind]||t.kind}${t.status==='reversed'?' (معكوسة)':''}</td>
+ <td>${t.amount?fmt(t.amount)+' ر.س':'—'}</td><td>${t.points>0?'+':''}${fmt(t.points)}</td><td>${t.stamps>0?'+':''}${fmt(t.stamps)}</td><td>${esc(t.invoice||'—')}</td><td>${dateAr(t.at)}</td></tr>`).join('')}</table>`}
+function rewardLabel(r){const ben=r.benefitType==='percent'?('خصم '+fmt(r.benefitValue)+'%'):(fmt(r.benefitValue)+' '+esc(r.unit||''));
+ return `${esc(r.name)} — ${fmt(r.cost)} ${r.mode==='stamps'?'ختم':'نقطة'} <span class="badge">${r.mode==='stamps'?'بالأختام':'بالنقاط'}</span> <span class="badge flatb">${ben}</span>`}
+/* ---------- بوابة المهندس ---------- */
+function engView(){const t=tenant(S.selectedTenant),v=$('#view');
+ if(view==='overview'){const active=S.tenants.filter(x=>x.status==='active').length;
+  v.innerHTML=`<div class="grid">${metric('الأنشطة التجارية',S.tenants.length,active+' نشط',1)}
+  ${metric('إجمالي العملاء',S.customers.length,'كل الأنشطة')}
+  ${metric('اشتراكات تجريبية',S.tenants.filter(x=>x.status==='trial').length,'')}
+  ${metric('اشتراكات موقوفة',S.tenants.filter(x=>x.status==='suspended').length,'')}</div>
+  <h2 class="section">النشاط المحدد: ${esc(t.name)}</h2><div class="grid">
+  ${metric('عملاؤه',S.customers.filter(c=>c.tenantId===t.id).length,'')}${metric('موظفوه',S.staff.filter(x=>x.tenantId===t.id).length,'')}
+  ${metric('نسبة نقاطه',t.points.percent+'%','')}${metric('حالته',t.status==='active'?'نشط':t.status==='trial'?'تجريبي':'موقوف',PLANS[t.plan].label)}</div>`;return}
+ if(view==='tenants'){v.innerHTML=`<div class="card"><table><tr><th>النشاط</th><th>النوع</th><th>الباقة</th><th>الحالة</th><th>عملاء</th><th>موظفون</th><th></th></tr>
+  ${S.tenants.map(x=>`<tr><td><span class="logo" style="background:${x.theme.brand};width:28px;height:28px;display:inline-grid;vertical-align:middle">${esc(x.theme.logo)}</span> <b>${esc(x.name)}</b></td>
+   <td>${PRESETS[x.type]?.label||x.type}</td><td>${PLANS[x.plan].label}</td>
+   <td><span class="badge ${x.status==='suspended'?'bad':'ok'}">${x.status==='active'?'نشط':x.status==='trial'?'تجريبي':'موقوف'}</span></td>
+   <td>${S.customers.filter(c=>c.tenantId===x.id).length} / ${fmt(PLANS[x.plan].customers)}</td>
+   <td>${S.staff.filter(s=>s.tenantId===x.id).length} / ${PLANS[x.plan].staff}</td>
+   <td class="row"><button class="btn ghost small" onclick="S.selectedTenant=${x.id};save();render()">تحديد</button>
+   <button class="btn ghost small" onclick="toggleSub(${x.id})">${x.status==='suspended'?'إعادة تفعيل':'إيقاف الاشتراك'}</button></td></tr>`).join('')}</table></div>
+  <h2 class="section">إنشاء نشاط جديد${info('نشاط منعزل بمديره وهويته وبياناته')}</h2><div class="card">
+  <form onsubmit="createTenant(event)"><div class="fields">
+   <div><label>اسم النشاط</label><input name="name" required></div>
+   <div><label>نوع النشاط</label><select name="type">${Object.entries(PRESETS).map(([k,p])=>`<option value="${k}">${p.label}</option>`).join('')}</select></div>
+   <div><label>الباقة</label><select name="plan">${Object.entries(PLANS).map(([k,p])=>`<option value="${k}">${p.label} — ${fmt(p.customers)} عميل</option>`).join('')}</select></div>
+   <div><label>اسم المدير</label><input name="mgr" required></div>
+   <div><label>بريد المدير</label><input name="email" type="email" required></div>
+   <div><label>نسبة النقاط %</label><input name="percent" type="number" step="any" value="2"></div>
+  </div><button class="btn small">إنشاء النشاط</button></form></div>`;return}
+ if(view==='services'){v.innerHTML=`<div class="card"><h3 style="margin-top:0">خدمات: ${esc(t.name)}${info('الإيقاف يجمّد الرصيد ولا يحذفه')}</h3>
+  ${Object.entries(SERVICES).map(([k,label])=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--border);padding:11px 0">
+   <b>${label}</b><span class="row"><span class="badge ${t.services[k]?'ok':'bad'}">${t.services[k]?'مفعّلة':'موقوفة'}</span>
+   <span class="switch"><input type="checkbox" ${t.services[k]?'checked':''} onchange="toggleService('${k}',this.checked)"><i></i></span></span></div>`).join('')}</div>`;return}
+ if(view==='identity'){const th=t.theme;
+  v.innerHTML=`<div class="grid2"><div class="card"><h3 style="margin-top:0">هوية: ${esc(t.name)}${info('تطبق على هذا النشاط وحده')}</h3>
+  <form id="idForm" oninput="previewIdentity()"><div class="fields">
+   <div><label>قالب النشاط</label><select name="type" onchange="applyPreset(this.value)">${Object.entries(PRESETS).map(([k,p])=>`<option value="${k}" ${t.type===k?'selected':''}>${p.label}</option>`).join('')}</select></div>
+   <div><label>اسم النشاط</label><input name="brandName" value="${esc(th.brandName)}"></div>
+   <div><label>الشعار النصي</label><input name="logo" maxlength="2" value="${esc(th.logo)}"></div>
+   <div><label>لون الهوية</label><input name="brand" type="color" value="${th.brand}"></div>
+   <div><label>اللون المساعد</label><input name="brand2" type="color" value="${th.brand2}"></div>
+   <div><label>أسلوب القالب</label><select name="template"><option value="glass" ${th.template==='glass'?'selected':''}>زجاجي سائل</option><option value="flat" ${th.template==='flat'?'selected':''}>مسطح نظيف</option><option value="dark" ${th.template==='dark'?'selected':''}>داكن</option></select></div>
+   <div><label>السيدبار</label><select name="sidebar"><option value="glass" ${th.sidebar==='glass'?'selected':''}>زجاجي</option><option value="dark" ${th.sidebar==='dark'?'selected':''}>داكن</option><option value="light" ${th.sidebar==='light'?'selected':''}>فاتح</option></select></div>
+   <div><label>الخلفية</label><select name="bg"><option value="light" ${th.bg==='light'?'selected':''}>فاتحة</option><option value="dark" ${th.bg==='dark'?'selected':''}>داكنة</option></select></div>
+   <div><label>استدارة البطاقات</label><input name="radius" type="number" min="0" max="32" value="${th.radius}"></div>
+   <div><label>الكثافة</label><select name="density"><option value="comfortable" ${th.density==='comfortable'?'selected':''}>مريحة</option><option value="compact" ${th.density==='compact'?'selected':''}>مضغوطة</option></select></div>
+   <div><label>حجم الخط</label><input name="font" type="number" step="0.5" min="13" max="19" value="${th.font}"></div>
+  </div><div class="row"><button type="button" class="btn small" onclick="saveIdentity()">تطبيق على هذا النشاط</button>
+  <button type="button" class="btn ghost small" onclick="resetIdentity()">إعادة للافتراضي</button></div></form></div>
+  <div class="card"><h3 style="margin-top:0">معاينة حية</h3><div id="idPreview"></div></div></div>`;previewIdentity();return}
+ if(view==='staff'){const rows=S.staff.filter(x=>x.tenantId===t.id);
+  v.innerHTML=`<div class="card"><h3 style="margin-top:0">موظفو: ${esc(t.name)}</h3>
+  <form onsubmit="saveStaff(event)"><input type="hidden" name="id"><div class="fields">
+   <div><label>الاسم</label><input name="name" required></div><div><label>البريد</label><input name="email" type="email" required></div>
+   <div><label>الدور</label><select name="role"><option value="manager">مدير</option><option value="staff">موظف/كاشير</option></select></div>
+   ${[['earn','احتساب'],['redeem','استبدال'],['adjust','تعديل رصيد'],['reverse','عكس'],['reports','تقارير']].map(p=>`<div><label>${p[1]}</label><input type="checkbox" name="perm_${p[0]}" checked style="width:auto"></div>`).join('')}
+  </div><button class="btn small">حفظ الموظف</button></form><div style="height:12px"></div>
+  <table><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الصلاحيات</th><th>الحالة</th><th></th></tr>
+  ${rows.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.email)}</td><td>${x.role==='manager'?'مدير':'كاشير'}</td>
+   <td>${Object.entries(x.perms).filter(p=>p[1]).map(p=>({earn:'احتساب',redeem:'استبدال',adjust:'تعديل',reverse:'عكس',reports:'تقارير'}[p[0]])).join('، ')}</td>
+   <td><span class="badge ${x.active?'ok':'bad'}">${x.active?'مفعّل':'معطّل'}</span></td>
+   <td class="row"><button class="btn ghost small" onclick='editStaff(${JSON.stringify(x)})'>تعديل</button>
+   <button class="btn ghost small" onclick="toggleStaff(${x.id})">${x.active?'تعطيل':'تفعيل'}</button></td></tr>`).join('')}</table></div>`;return}
+ if(view==='audit'){v.innerHTML=`<div class="card"><table><tr><th>الإجراء</th><th>التفاصيل</th><th>النشاط</th><th>التاريخ</th></tr>
+  ${S.audit.slice(0,60).map(a=>`<tr><td>${esc(a.action)}</td><td class="trunc" title="${esc(a.details)}">${esc(a.details)}</td><td>${a.tenantId?esc(tenant(a.tenantId)?.name||''):''}</td><td>${dateAr(a.at)}</td></tr>`).join('')}</table></div>`;return}
+ if(view==='connection'){v.innerHTML=`<div class="card"><div class="grid" style="grid-template-columns:repeat(3,1fr)">
+  ${['بوابة المهندس','بوابة إدارة العملاء','تطبيق العميل'].map(x=>`<div class="card metric"><div class="value" style="font-size:18px">${x}</div></div>`).join('')}</div>
+  <div style="text-align:center;font-size:26px;margin:10px">⇕</div>
+  <div class="card metric" style="text-align:center"><div class="value" style="font-size:19px">واجهة API مركزية واحدة</div></div>
+  <div style="text-align:center;font-size:26px;margin:10px">⇕</div>
+  <div class="card metric" style="text-align:center"><div class="value" style="font-size:19px">قاعدة بيانات واحدة — عزل بمعرّف النشاط</div></div></div>`;return}
+}
+function toggleSub(id){const t=tenant(id);t.status=t.status==='suspended'?'active':'suspended';audit(id,'حالة اشتراك',t.name+' '+t.status);save();render()}
+function createTenant(e){e.preventDefault();const f=e.target;
+ if(S.staff.some(x=>x.email===f.email.value.trim().toLowerCase()))return toast('بريد المدير مستخدم');
+ const id=S.seq.tenant++,name=f.name.value.trim();
+ const t={id,name,type:f.type.value,plan:f.plan.value,status:'trial',theme:theme(f.type.value,name),
+  services:Object.fromEntries(Object.keys(SERVICES).map(k=>[k,true])),
+  points:{percent:+f.percent.value||2,value:1,min:0,rounding:'floor',max:0,expiry:365},stamps:{target:8,per:1,min:20}};
+ S.tenants.push(t);S.staff.push({id:S.seq.staff++,tenantId:id,name:f.mgr.value,email:f.email.value.trim().toLowerCase(),pass:'123456',role:'manager',active:true,perms:{earn:1,redeem:1,adjust:1,reverse:1,reports:1}});
+ S.tiers.push({id:S.seq.tier++,tenantId:id,name:'أساسي',min:0,mult:1,benefits:'اكتساب أساسي'});
+ audit(id,'إنشاء نشاط',name);S.selectedTenant=id;save();toast('أُنشئ '+name+' منعزلاً');render()}
+function toggleService(k,on){const t=tenant(S.selectedTenant);t.services[k]=on;audit(t.id,on?'تفعيل خدمة':'إيقاف خدمة',SERVICES[k]+' — '+t.name);save();toast((on?'فُعّلت ':'أُوقفت ')+SERVICES[k]+' عن '+t.name);render()}
+function idFormValues(){const f=$('#idForm');return{brandName:f.brandName.value,logo:f.logo.value||'و',brand:f.brand.value,brand2:f.brand2.value,template:f.template.value,sidebar:f.sidebar.value,bg:f.bg.value,radius:+f.radius.value,density:f.density.value,font:+f.font.value}}
+function previewIdentity(){const th=idFormValues(),p=$('#idPreview');if(!p)return;
+ p.innerHTML=`<div style="border:1px solid var(--border);border-radius:${th.radius}px;padding:16px;background:radial-gradient(400px 200px at 90% 0%,${th.brand}33,transparent),${th.bg==='dark'?'#141c24':'#f4f7f9'};color:${th.bg==='dark'?'#eef3f7':'#17202a'};font-size:${th.font}px">
+ <div class="row"><span class="logo" style="background:${th.brand}">${esc(th.logo)}</span><b>${esc(th.brandName)}</b></div>
+ <div style="display:grid;grid-template-columns:110px 1fr;gap:12px;margin-top:14px">
+ <div style="background:${th.sidebar==='dark'?'#17202a':'#ffffff88'};backdrop-filter:blur(12px);border-radius:${th.radius}px;padding:12px;color:${th.sidebar==='dark'?'#fff':'inherit'}">نظرة عامة<br><b style="color:${th.brand}">العملاء</b><br>الجوائز</div>
+ <div style="background:#ffffff99;backdrop-filter:blur(14px);border:1px solid #ffffffaa;border-radius:${th.radius}px;padding:14px;color:#17202a">
+ <span class="muted">مبيعات اليوم</span><div style="font-size:28px;font-weight:800">11,125 ر.س</div>
+ <button class="btn small" style="background:${th.brand}">زر رئيسي</button></div></div>
+ <div class="row" style="margin-top:12px;background:#ffffff99;border-radius:18px;padding:8px;color:#17202a"><b style="color:${th.brand};flex:1;text-align:center">محفظتي</b><span style="flex:1;text-align:center">جوائز</span><span style="flex:1;text-align:center">بطاقتي</span></div></div>`}
+function applyPreset(type){const p=PRESETS[type],f=$('#idForm');f.brand.value=p.brand;f.brand2.value=p.brand2;previewIdentity()}
+function saveIdentity(){const t=tenant(S.selectedTenant);t.type=$('#idForm').type.value;t.theme=idFormValues();t.name=t.theme.brandName;
+ audit(t.id,'تعديل هوية نشاط',t.name);save();applyTheme(null);toast('طُبقت الهوية على '+t.name+' وحده');render()}
+function resetIdentity(){const t=tenant(S.selectedTenant);t.theme=theme(t.type,t.name);save();render()}
+function saveStaff(e){e.preventDefault();const f=e.target,t=tenant(S.selectedTenant);
+ const perms=Object.fromEntries(['earn','redeem','adjust','reverse','reports'].map(k=>[k,f['perm_'+k].checked?1:0]));
+ if(f.id.value){const x=S.staff.find(s=>s.id===+f.id.value);Object.assign(x,{name:f.name.value,email:f.email.value.toLowerCase(),role:f.role.value,perms})}
+ else{if(S.staff.filter(s=>s.tenantId===t.id).length>=PLANS[t.plan].staff)return toast('بلغت حد موظفي الباقة');
+  S.staff.push({id:S.seq.staff++,tenantId:t.id,name:f.name.value,email:f.email.value.toLowerCase(),pass:'123456',role:f.role.value,active:true,perms})}
+ audit(t.id,'حفظ موظف',f.name.value);save();render()}
+function editStaff(x){const f=document.querySelector('form');f.id.value=x.id;f.name.value=x.name;f.email.value=x.email;f.role.value=x.role;
+ ['earn','redeem','adjust','reverse','reports'].forEach(k=>f['perm_'+k].checked=!!x.perms[k]);f.scrollIntoView({behavior:'smooth'})}
+function toggleStaff(id){const x=S.staff.find(s=>s.id===id);x.active=!x.active;audit(x.tenantId,x.active?'تفعيل موظف':'تعطيل موظف',x.name);save();render()}
+/* ---------- إدارة العملاء ---------- */
+function me(){return S.staff.find(x=>x.id===session.staffId)}
+function can(p){return me()&&(me().role==='manager'||me().perms[p])}
+function locked(service){return `<div class="card empty">خدمة «${SERVICES[service]}» موقوفة من الإدارة العليا</div>`}
+function mgrView(){const t=myTenant(),v=$('#view'),mine=S.customers.filter(c=>c.tenantId===t.id);
+ if(view==='overview'){const txs=S.tx.filter(x=>x.tenantId===t.id&&x.kind==='earn');
+  v.innerHTML=`<div class="grid">${metric('مبيعات الولاء',fmt(txs.reduce((a,x)=>a+x.amount,0))+' ر.س','',1)}
+  ${metric('العملاء',mine.length,'')}${metric('نقاط قائمة',t.services.points?fmt(mine.reduce((a,c)=>a+c.points,0)):'موقوفة',t.services.points?fmt(mine.reduce((a,c)=>a+c.points,0)*t.points.value)+' ر.س':'')}
+  ${metric('أختام قائمة',t.services.stamps?fmt(mine.reduce((a,c)=>a+c.stamps,0)):'موقوفة','')}</div>
+  <h2 class="section">أحدث العمليات</h2><div class="card">${txTable(S.tx.filter(x=>x.tenantId===t.id).slice(-8).reverse())}</div>`;return}
+ if(view==='customers'){v.innerHTML=`<div class="grid2"><div class="card">
+  <div class="row"><input id="custSearch" placeholder="ابحث بالجوال أو العضوية أو الاسم" style="flex:1" oninput="loadCustomers()">
+  <button class="btn" onclick="go('ops')">مسح بطاقة العميل</button></div><div id="custList" style="margin-top:12px"></div></div>
+  <div class="card"><h3 style="margin-top:0">عميل جديد</h3>
+  <form onsubmit="addCustomer(event)"><div class="fields"><div><label>الاسم</label><input name="name" required></div>
+  <div><label>رقم الجوال</label><input name="phone" required></div></div><button class="btn small">إضافة</button></form>
+  <div style="height:14px"></div><h3>استيراد CSV${info('كل سطر: الاسم,رقم الجوال')}</h3>
+  <input type="file" accept=".csv" onchange="importCsv(this)"><div id="impState" class="muted"></div></div></div>`;loadCustomers();return}
+ if(view==='ops'){v.innerHTML=opsHtml(t);return}
+ if(view==='rewards'){if(!t.services.rewards){v.innerHTML=locked('rewards');return}
+  const rows=S.rewards.filter(r=>r.tenantId===t.id);
+  v.innerHTML=`<div class="muted" style="margin-bottom:10px">إدارة العملاء ← الجوائز ← تعديل</div>
+  <div class="grid2"><div class="card"><h3 style="margin-top:0" id="rwTitle">إضافة جائزة</h3>
+  <form id="rwForm" onsubmit="saveReward(event)"><input type="hidden" name="id">
+   <label>اسم الجائزة</label><input name="name" required oninput="rewardPreview()">
+   <div style="height:11px"></div><label>طريقة الاستبدال</label>
+   <div class="seg"><button type="button" id="segStamps" onclick="setRewardMode('stamps')">بالأختام</button>
+   <button type="button" id="segPoints" onclick="setRewardMode('points')">بالنقاط</button></div>
+   <div style="height:11px"></div><label id="costLabel">عدد الأختام المطلوبة</label><input name="cost" type="number" min="1" value="8" oninput="rewardPreview()">
+   <div style="height:11px"></div><label>نوع الفائدة</label>
+   <div class="seg"><button type="button" id="segPercent" onclick="setBenefit('percent')">نسبة مئوية</button>
+   <button type="button" id="segAmount" onclick="setBenefit('amount')">عدد</button></div>
+   <div class="fields" style="margin-top:11px"><div><label id="benLabel">قيمة الفائدة</label><input name="benefitValue" type="number" step="any" value="1" oninput="rewardPreview()"></div>
+   <div id="unitWrap"><label>الوحدة</label><select name="unit" onchange="rewardPreview()"><option>منتج مجاني</option><option>ر.س</option><option>نقطة إضافية</option></select></div>
+   <div><label>صلاحية الرمز (أيام)</label><input name="validity" type="number" value="30"></div></div>
+   <div class="card" style="padding:13px"><span class="muted">ستظهر للعميل</span><div id="rwPreview" style="font-weight:800"></div></div>
+   <div style="height:12px"></div><button class="btn small">حفظ الجائزة</button></form></div>
+  <div class="card"><table><tr><th>الجائزة</th><th>الحالة</th><th></th></tr>
+  ${rows.map(r=>{const off=!t.services[r.mode];return `<tr><td>${rewardLabel(r)}${off?' <span class="badge bad">مقفلة — أوقفتها الإدارة العليا</span>':''}</td>
+   <td>${r.active?'مفعّلة':'معطّلة'}</td><td class="row"><button class="btn ghost small" onclick='editReward(${JSON.stringify(r)})'>تعديل</button>
+   <button class="btn ghost small" onclick="toggleReward(${r.id})">${r.active?'تعطيل':'تفعيل'}</button></td></tr>`}).join('')}</table></div></div>`;
+  setRewardMode(rewardMode);setBenefit(benefitType);return}
+ if(view==='points'){if(!t.services.points){v.innerHTML=locked('points');return}const p=t.points;
+  v.innerHTML=`<div class="card"><h3 style="margin-top:0">إعدادات النقاط${info('تنعكس فوراً على الكاشير والمحفظة')}</h3>
+  <form onsubmit="savePoints(event)" oninput="pointsExample()"><div class="fields">
+   <div><label>نسبة الاكتساب %</label><input name="percent" type="number" step="any" min="0" value="${p.percent}"></div>
+   <div><label>قيمة النقطة (ر.س)</label><input name="value" type="number" step="any" min="0.01" value="${p.value}"></div>
+   <div><label>الحد الأدنى للشراء (ر.س)</label><input name="min" type="number" step="any" value="${p.min}"></div>
+   <div><label>التقريب</label><select name="rounding"><option value="floor" ${p.rounding==='floor'?'selected':''}>لأسفل</option><option value="round" ${p.rounding==='round'?'selected':''}>لأقرب نقطة</option><option value="decimal" ${p.rounding==='decimal'?'selected':''}>كسور عشرية</option></select></div>
+   <div><label>حد أقصى للعملية (0=بدون)</label><input name="max" type="number" value="${p.max}"></div>
+   <div><label>الصلاحية (أيام)</label><input name="expiry" type="number" value="${p.expiry}"></div>
+  </div><div class="card" style="padding:13px" id="pointsExample"></div>
+  <div style="height:12px"></div><button class="btn small">حفظ الإعدادات</button></form></div>`;pointsExample();return}
+ if(view==='stamps'){v.innerHTML=`<div class="grid2">
+  <div class="card"><h3 style="margin-top:0">قواعد الأختام</h3>${t.services.stamps?`<form onsubmit="saveStamps(event)"><div class="fields">
+   <div><label>هدف البطاقة</label><input name="target" type="number" value="${t.stamps.target}"></div>
+   <div><label>أختام لكل عملية</label><input name="per" type="number" value="${t.stamps.per}"></div>
+   <div><label>الحد الأدنى للشراء</label><input name="min" type="number" value="${t.stamps.min}"></div></div>
+   <button class="btn small">حفظ</button></form>`:locked('stamps')}</div>
+  <div class="card"><h3 style="margin-top:0">مستويات العضوية</h3>${t.services.tiers?`<table><tr><th>المستوى</th><th>من نقاط العمر</th><th>المضاعف</th><th>المزايا</th></tr>
+   ${S.tiers.filter(x=>x.tenantId===t.id).map(x=>`<tr><td>${esc(x.name)}</td><td>${fmt(x.min)}</td><td>×${x.mult}</td><td>${esc(x.benefits)}</td></tr>`).join('')}</table>`:locked('tiers')}</div></div>`;return}
+ if(view==='reports'){if(!can('reports')){v.innerHTML='<div class="card empty">ليست لديك صلاحية التقارير</div>';return}
+  const txs=S.tx.filter(x=>x.tenantId===t.id);
+  v.innerHTML=`<div class="grid">${metric('عمليات',txs.length,'',1)}${metric('مبيعات',fmt(txs.filter(x=>x.kind==='earn').reduce((a,x)=>a+x.amount,0))+' ر.س','')}
+  ${metric('نقاط ممنوحة',fmt(txs.reduce((a,x)=>a+Math.max(x.points,0),0)),'')}${metric('استبدالات',S.redemptions.filter(r=>r.tenantId===t.id).length,'')}</div>
+  <div class="card" style="margin-top:14px">${txTable(txs.slice().reverse())}</div>`;return}
+ if(view==='notifs'){v.innerHTML=`<div class="card"><h3 style="margin-top:0">إشعار للعملاء</h3>
+  ${t.services.notifications?`<form onsubmit="sendNotif(event)"><div class="fields"><div><label>العنوان</label><input name="title" required></div>
+  <div><label>النص</label><input name="body" required></div></div><button class="btn small">إرسال للكل</button></form>`:locked('notifications')}
+  <div style="height:12px"></div>${S.notifications.filter(n=>n.tenantId===t.id).slice(0,10).map(n=>`<div style="border-bottom:1px solid var(--border);padding:9px 0"><b>${esc(n.title)}</b> <span class="muted">${esc(n.body)} — ${dateAr(n.at)}</span></div>`).join('')||'<div class="empty">لا إشعارات</div>'}</div>`;return}
+ if(view==='staffro'){v.innerHTML=`<div class="card"><table><tr><th>الاسم</th><th>الدور</th><th>الحالة</th></tr>
+  ${S.staff.filter(x=>x.tenantId===t.id).map(x=>`<tr><td>${esc(x.name)}</td><td>${x.role==='manager'?'مدير':'كاشير'}</td><td>${x.active?'مفعّل':'معطّل'}</td></tr>`).join('')}</table>
+  <p class="muted">التحكم بالموظفين من الإدارة العليا${info('إضافة وتعديل وتعطيل الموظفين بيد المهندس')}</p></div>`;return}
+}
+function loadCustomers(){const q=($('#custSearch')?.value||'').trim(),t=myTenant();
+ const rows=S.customers.filter(c=>c.tenantId===t.id&&(!q||c.name.includes(q)||c.phone.includes(q)||c.membership.includes(q)));
+ $('#custList').innerHTML=rows.length?`<table><tr><th>العميل</th><th>العضوية</th><th>نقاط</th><th>أختام</th><th></th></tr>
+ ${rows.map(c=>`<tr><td class="trunc" title="${esc(c.name)} — ${c.phone}">${esc(c.name)}</td><td>${c.membership}</td><td>${fmt(c.points)}</td><td>${fmt(c.stamps)}</td>
+ <td><button class="btn ghost small" onclick="selCustomer=${c.id};go('ops')">إدارة</button></td></tr>`).join('')}</table>`:'<div class="empty">لا عميل مطابق</div>'}
+function addCustomer(e){e.preventDefault();const f=e.target,t=myTenant();
+ if(S.customers.filter(c=>c.tenantId===t.id).length>=PLANS[t.plan].customers)return toast('بلغت حد عملاء الباقة');
+ if(S.customers.some(c=>c.tenantId===t.id&&c.phone===f.phone.value.trim()))return toast('الجوال مسجل في نشاطك');
+ const c={id:S.seq.customer++,tenantId:t.id,name:f.name.value,phone:f.phone.value.trim(),membership:'LY-'+(100000+S.seq.customer),points:0,stamps:0,lifetime:0,spent:0,visits:0,active:true};
+ S.customers.push(c);audit(t.id,'إضافة عميل',c.name);save();selCustomer=c.id;go('ops')}
+function importCsv(input){const file=input.files[0];if(!file)return;const t=myTenant();
+ if(!t.services.import){$('#impState').textContent='خدمة الاستيراد موقوفة من الإدارة العليا';return}
+ file.text().then(text=>{let created=0,skipped=0;
+  text.split(/\r?\n/).forEach(line=>{const[name,phone]=line.split(',').map(x=>(x||'').trim());
+   if(!name||!phone||name==='name'||S.customers.some(c=>c.tenantId===t.id&&c.phone===phone)){skipped++;return}
+   S.customers.push({id:S.seq.customer++,tenantId:t.id,name,phone,membership:'LY-'+(100000+S.seq.customer),points:0,stamps:0,lifetime:0,spent:0,visits:0,active:true});created++});
+  save();$('#impState').textContent=`أُنشئ ${created}، تُخطي ${skipped}`;loadCustomers()})}
+function opsHtml(t){const c=selCustomer?custById(selCustomer):null;
+ return `<div class="card"><button class="btn" style="width:100%;font-size:17px;padding:14px" onclick="openScan()">📷 مسح بطاقة العميل</button>
+ <div id="scanBox" style="margin-top:12px"></div></div>
+ <div id="custDetail" style="margin-top:14px">${c&&c.tenantId===t.id?custDetailHtml(t,c):'<div class="card empty">امسح بطاقة عميل أو اختره من العملاء</div>'}</div>`}
+function custDetailHtml(t,c){const rewards=S.rewards.filter(r=>r.tenantId===t.id&&r.active);
+ return `<div class="card"><h3 style="margin:0">${esc(c.name)}</h3><span class="muted">${c.phone} — ${c.membership} — ${tierOf(c)?.name||''}</span>
+ <div class="row" style="margin:11px 0"><span class="badge">النقاط: ${fmt(c.points)} = ${fmt(c.points*t.points.value)} ر.س</span>
+ <span class="badge flatb">الأختام: ${fmt(c.stamps)} / ${t.stamps.target}</span><span class="badge flatb">الشراء: ${fmt(c.spent)} ر.س</span></div>
+ <div class="grid2">
+ <div><h4>احتساب شراء</h4><form onsubmit="earn(event)" oninput="earnPreview()">
+  <div class="fields"><div><label>المبلغ المدفوع (ر.س)</label><input name="amount" type="number" step="any" min="1" value="100"></div>
+  <div><label>رقم الفاتورة${info('يمنع احتساب الفاتورة مرتين')}</label><input name="invoice" value="INV-${Date.now()}"></div>
+  <div><label>الاكتساب</label><select name="mode"><option value="both">نقاط وأختام</option><option value="points">نقاط فقط</option><option value="stamps">أختام فقط</option></select></div></div>
+  <div class="card" style="padding:12px" id="earnPreview"></div><div style="height:10px"></div>
+  <button class="btn small" ${can('earn')?'':'disabled'}>تسجيل الشراء</button></form>
+  <h4>الدفع بالنقاط</h4><form onsubmit="payPoints(event)" oninput="payPreview()">
+  <div class="fields"><div><label>إجمالي الفاتورة (ر.س)</label><input name="total" type="number" step="any" min="1" value="80"></div>
+  <div><label>نقاط للاستخدام</label><input name="points" type="number" min="1" value="10"></div>
+  <div><label>رقم الفاتورة</label><input name="invoice" value="PAY-${Date.now()}"></div></div>
+  <div class="card" style="padding:12px" id="payPreview"></div><div style="height:10px"></div>
+  <button class="btn small" ${can('redeem')&&t.services.points?'':'disabled'}>دفع بالنقاط</button></form></div>
+ <div><h4>استبدال جائزة</h4><div class="row">${rewards.map(r=>{const off=!t.services[r.mode]||!t.services.rewards;
+   const canAfford=r.mode==='points'?c.points>=r.cost:c.stamps>=r.cost;
+   return `<button class="btn ghost small" ${off||!canAfford||!can('redeem')?'disabled':''} onclick="redeemReward(${r.id})">${rewardLabel(r)}${off?' — مقفلة':''}</button>`}).join('')||'<span class="muted">لا جوائز</span>'}</div>
+  <h4>تعديل رصيد${info('بسبب موثق في سجل التدقيق')}</h4>
+  <form onsubmit="adjust(event)"><div class="fields"><div><label>نقاط (+/-)</label><input name="points" type="number" value="0"></div>
+  <div><label>أختام (+/-)</label><input name="stamps" type="number" value="0"></div>
+  <div><label>السبب</label><input name="reason" required></div></div>
+  <button class="btn ghost small" ${can('adjust')&&t.services.manual_adjust?'':'disabled'}>تنفيذ</button></form></div></div>
+ <h4>سجل العمليات</h4>${txTable(S.tx.filter(x=>x.customerId===c.id).slice().reverse())}
+ <div class="row">${S.tx.filter(x=>x.customerId===c.id&&x.kind==='earn'&&x.status!=='reversed').slice(-3).map(x=>
+  `<button class="btn danger small" ${can('reverse')&&t.services.reverse?'':'disabled'} onclick="reverseTx(${x.id})">عكس ${esc(x.invoice)}</button>`).join('')}</div></div>`}
+function openScan(){$('#scanBox').innerHTML=`<div class="fields">
+ <div><label>قارئ باركود USB${info('الرقم المقروء يبقى ظاهراً ولا يُحذف')}</label>
+ <input id="usbField" autocomplete="off" placeholder="امسح الآن"></div>
+ <div><label>إدخال يدوي</label><input id="manualField" placeholder="رقم العضوية أو الجوال"></div></div>
+ <div class="row"><button class="btn small" onclick="cameraScan()">كاميرا</button>
+ <button class="btn ghost small" onclick="simulateScan()">محاكاة مسح</button>
+ <button class="btn ghost small" onclick="manualScan()">بحث يدوي</button>
+ <button class="btn ghost small" onclick="clearScan()">مسح الحقل</button></div>
+ <div id="scanState" style="margin-top:11px"></div><div id="scanLog" class="muted"></div>`;
+ const f=$('#usbField');f.focus();let timer;
+ f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();handleScan(f.value,'USB')}});
+ f.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(f.value.trim().length>=4)handleScan(f.value,'USB')},450)});
+ renderScanLog()}
+function renderScanLog(){const el=$('#scanLog');if(el)el.innerHTML=scanLog.slice(0,5).map(x=>`<div>${x.ok?'✓':'✕'} ${esc(x.code)} — ${esc(x.result)} — ${x.time}</div>`).join('')}
+function handleScan(code,source){code=String(code||'').trim();if(!code)return;const t=myTenant();
+ const c=S.customers.find(x=>x.tenantId===t.id&&(x.membership===code||x.phone===code));
+ const time=new Date().toLocaleTimeString('ar-SA');
+ const f=$('#usbField');if(f){f.value=code;f.select();f.focus()}
+ if(c){selCustomer=c.id;scanLog.unshift({code,ok:1,result:c.name,time});
+  $('#scanState').innerHTML=`<span class="badge ok">✓ تمت قراءة البطاقة: ${esc(code)} — ${esc(c.name)} — ${time} — ${source}</span>`;
+  $('#custDetail').innerHTML=custDetailHtml(t,c);earnPreview();payPreview();
+ }else{scanLog.unshift({code,ok:0,result:'لم يوجد عميل',time});
+  $('#scanState').innerHTML=`<span class="badge bad">✕ لا يوجد عميل بالرقم ${esc(code)} — راجعه ثم امسح مجدداً</span>`}
+ renderScanLog()}
+function clearScan(){const f=$('#usbField');if(f){f.value='';f.focus()}$('#scanState').innerHTML=''}
+function manualScan(){handleScan($('#manualField').value,'يدوي')}
+function simulateScan(){const t=myTenant(),c=S.customers.find(x=>x.tenantId===t.id);if(c)handleScan(c.membership,'محاكاة')}
+async function cameraScan(){const box=$('#scanState');
+ if(!('BarcodeDetector' in window)||!navigator.mediaDevices){box.innerHTML='<span class="badge bad">الكاميرا غير متاحة في هذا المتصفح — استخدم USB أو اليدوي</span>';return}
+ try{const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  box.innerHTML='<video id="scanVideo" autoplay playsinline style="width:100%;border-radius:14px"></video>';
+  const video=$('#scanVideo');video.srcObject=stream;
+  const det=new BarcodeDetector({formats:['qr_code','code_128','ean_13']});
+  const tick=async()=>{try{const codes=await det.detect(video);
+   if(codes.length){stream.getTracks().forEach(x=>x.stop());handleScan(codes[0].rawValue,'كاميرا');return}}catch(e){}
+   if(video.isConnected)requestAnimationFrame(tick)};requestAnimationFrame(tick);
+ }catch(e){box.innerHTML='<span class="badge bad">تعذر فتح الكاميرا</span>'}}
+function calcPoints(t,amount,c){if(!t.services.points||amount<t.points.min)return 0;
+ let p=amount*t.points.percent/100/t.points.value*(tierOf(c)?.mult||1);
+ p=t.points.rounding==='round'?Math.round(p):t.points.rounding==='decimal'?Math.round(p*100)/100:Math.floor(p);
+ if(t.points.max)p=Math.min(p,t.points.max);return p}
+function earnPreview(){const el=$('#earnPreview');if(!el)return;const t=myTenant(),c=custById(selCustomer);
+ const form=el.closest('form'),amount=+form.amount.value||0,p=calcPoints(t,amount,c);
+ el.innerHTML=`<b>${fmt(amount)} ر.س × ${t.points.percent}% = ${fmt(p)} نقطة = ${fmt(p*t.points.value)} ر.س</b> تضاف لحساب العميل`}
+function earn(e){e.preventDefault();const f=e.target,t=myTenant(),c=custById(selCustomer),amount=+f.amount.value;
+ if(S.tx.some(x=>x.invoice===f.invoice.value))return toast('هذه الفاتورة احتُسبت من قبل');
+ let points=0,stamps=0;
+ if(f.mode.value!=='stamps')points=calcPoints(t,amount,c);
+ if(f.mode.value!=='points'&&t.services.stamps&&amount>=t.stamps.min)stamps=t.stamps.per;
+ if(!points&&!stamps)return toast('العملية لا تستوفي شروط الاكتساب أو الخدمة موقوفة');
+ c.points+=points;c.stamps+=stamps;c.lifetime+=points;c.spent+=amount;c.visits++;
+ S.tx.push({id:S.seq.tx++,tenantId:t.id,customerId:c.id,kind:'earn',amount,points,stamps,invoice:f.invoice.value,note:'شراء',status:'approved',at:new Date().toISOString()});
+ notify(t.id,c.id,'اكتسبت مكافآت',`+${fmt(points)} نقطة و+${stamps} ختم`);audit(t.id,'احتساب شراء',c.name+' '+amount+' ر.س');
+ save();toast(`أُضيف ${fmt(points)} نقطة و${stamps} ختم`);render()}
+function payPreview(){const el=$('#payPreview');if(!el)return;const t=myTenant(),f=el.closest('form');
+ const total=+f.total.value||0,pts=+f.points.value||0,val=pts*t.points.value;
+ el.innerHTML=`<b>${fmt(pts)} نقطة = ${fmt(val)} ر.س</b> — المتبقي نقداً <b>${fmt(Math.max(total-val,0))} ر.س</b>`}
+function payPoints(e){e.preventDefault();const f=e.target,t=myTenant(),c=custById(selCustomer);
+ const total=+f.total.value,pts=+f.points.value,val=pts*t.points.value;
+ if(S.tx.some(x=>x.invoice===f.invoice.value))return toast('الفاتورة مسجلة من قبل');
+ if(pts>c.points)return toast('رصيد النقاط لا يكفي');
+ if(val>total)return toast('قيمة النقاط أكبر من الفاتورة');
+ c.points-=pts;S.tx.push({id:S.seq.tx++,tenantId:t.id,customerId:c.id,kind:'redeem',amount:total,points:-pts,stamps:0,invoice:f.invoice.value,note:'دفع بالنقاط',status:'approved',at:new Date().toISOString()});
+ notify(t.id,c.id,'دفعت بالنقاط',`${fmt(pts)} نقطة = ${fmt(val)} ر.س`);audit(t.id,'دفع بالنقاط',c.name);
+ save();toast(`دُفع ${fmt(val)} ر.س بالنقاط، المتبقي ${fmt(total-val)} ر.س`);render()}
+function redeemReward(id){const t=myTenant(),c=custById(selCustomer),r=S.rewards.find(x=>x.id===id);
+ if(!t.services.rewards||!t.services[r.mode])return toast('الخدمة موقوفة من الإدارة العليا');
+ if(r.mode==='points'&&c.points<r.cost)return toast('النقاط لا تكفي');
+ if(r.mode==='stamps'&&c.stamps<r.cost)return toast('الأختام لا تكفي');
+ if(r.mode==='points')c.points-=r.cost;else c.stamps-=r.cost;
+ const code='RWD-'+Math.random().toString(36).slice(2,8).toUpperCase();
+ S.redemptions.unshift({id:S.seq.red++,tenantId:t.id,customerId:c.id,rewardId:id,code,status:'available',at:new Date().toISOString()});
+ S.tx.push({id:S.seq.tx++,tenantId:t.id,customerId:c.id,kind:'redeem',amount:0,points:r.mode==='points'?-r.cost:0,stamps:r.mode==='stamps'?-r.cost:0,invoice:code,note:r.name,status:'approved',at:new Date().toISOString()});
+ notify(t.id,c.id,'استبدلت جائزة',r.name+' — '+code);save();toast('رمز الاستخدام: '+code);render()}
+function adjust(e){e.preventDefault();const f=e.target,t=myTenant(),c=custById(selCustomer);
+ const p=+f.points.value,st=+f.stamps.value;
+ if(c.points+p<0||c.stamps+st<0)return toast('لا يمكن أن يصبح الرصيد سالباً');
+ c.points+=p;c.stamps+=st;if(p>0)c.lifetime+=p;
+ S.tx.push({id:S.seq.tx++,tenantId:t.id,customerId:c.id,kind:'adjust',amount:0,points:p,stamps:st,invoice:'',note:f.reason.value,status:'approved',at:new Date().toISOString()});
+ audit(t.id,'تعديل رصيد',c.name+': '+f.reason.value);save();render()}
+function reverseTx(id){const t=myTenant(),x=S.tx.find(v=>v.id===id),c=custById(x.customerId);
+ if(c.points<x.points||c.stamps<x.stamps)return toast('الرصيد الحالي لا يكفي للعكس');
+ c.points-=x.points;c.stamps-=x.stamps;c.spent-=x.amount;x.status='reversed';
+ S.tx.push({id:S.seq.tx++,tenantId:t.id,customerId:c.id,kind:'reverse',amount:-x.amount,points:-x.points,stamps:-x.stamps,invoice:(x.invoice||'')+'-REV',note:'عكس',status:'approved',at:new Date().toISOString()});
+ notify(t.id,c.id,'عُكست عملية','أُلغيت مكافآت عملية سابقة');audit(t.id,'عكس عملية',x.invoice);save();render()}
+function setRewardMode(m){rewardMode=m;$('#segStamps')?.classList.toggle('on',m==='stamps');$('#segPoints')?.classList.toggle('on',m==='points');
+ const l=$('#costLabel');if(l)l.textContent=m==='stamps'?'عدد الأختام المطلوبة':'عدد النقاط المطلوبة';rewardPreview()}
+function setBenefit(b){benefitType=b;$('#segPercent')?.classList.toggle('on',b==='percent');$('#segAmount')?.classList.toggle('on',b==='amount');
+ const l=$('#benLabel');if(l)l.textContent=b==='percent'?'نسبة الخصم %':'قيمة الفائدة';
+ const u=$('#unitWrap');if(u)u.style.display=b==='percent'?'none':'block';rewardPreview()}
+function rewardPreview(){const f=$('#rwForm');if(!f)return;const r={name:f.name.value||'جائزة',mode:rewardMode,cost:+f.cost.value||0,benefitType,benefitValue:+f.benefitValue.value||0,unit:f.unit.value};
+ $('#rwPreview').innerHTML=rewardLabel(r)}
+function saveReward(e){e.preventDefault();const f=e.target,t=myTenant();
+ if(benefitType==='percent'&&(+f.benefitValue.value<1||+f.benefitValue.value>100))return toast('النسبة بين 1 و100%');
+ const data={tenantId:t.id,name:f.name.value,mode:rewardMode,cost:+f.cost.value,benefitType,benefitValue:+f.benefitValue.value,unit:benefitType==='percent'?'':f.unit.value,validity:+f.validity.value,active:true};
+ if(f.id.value)Object.assign(S.rewards.find(r=>r.id===+f.id.value),data);
+ else S.rewards.push({id:S.seq.reward++,...data});
+ audit(t.id,'حفظ جائزة',data.name);save();toast('حُفظت الجائزة');render()}
+function editReward(r){const f=$('#rwForm');f.id.value=r.id;f.name.value=r.name;f.cost.value=r.cost;f.benefitValue.value=r.benefitValue;
+ if(r.unit)f.unit.value=r.unit;f.validity.value=r.validity;$('#rwTitle').textContent='تعديل جائزة';
+ setRewardMode(r.mode);setBenefit(r.benefitType);f.scrollIntoView({behavior:'smooth'})}
+function toggleReward(id){const r=S.rewards.find(x=>x.id===id);r.active=!r.active;save();render()}
+function pointsExample(){const f=document.querySelector('form');if(!f||!$('#pointsExample'))return;
+ const pct=+f.percent.value||0,val=+f.value.value||1,p=100*pct/100/val;
+ $('#pointsExample').innerHTML=`مثال: <b>100 ر.س × ${pct}% = ${fmt(p)} نقطة = ${fmt(p*val)} ر.س</b>`}
+function savePoints(e){e.preventDefault();const f=e.target,t=myTenant();
+ t.points={percent:+f.percent.value,value:+f.value.value,min:+f.min.value,rounding:f.rounding.value,max:+f.max.value,expiry:+f.expiry.value};
+ audit(t.id,'إعدادات النقاط',t.points.percent+'%');save();toast('حُفظت إعدادات نقاط '+t.name);render()}
+function saveStamps(e){e.preventDefault();const f=e.target,t=myTenant();
+ t.stamps={target:+f.target.value,per:+f.per.value,min:+f.min.value};save();toast('حُفظت قواعد الأختام');render()}
+function sendNotif(e){e.preventDefault();const f=e.target,t=myTenant();
+ S.customers.filter(c=>c.tenantId===t.id).forEach(c=>notify(t.id,c.id,f.title.value,f.body.value));
+ save();toast('أُرسل الإشعار');render()}
+/* ---------- تطبيق العميل ---------- */
+function myMemberships(){return S.customers.filter(c=>c.phone===session.phone&&c.active)}
+function curCust(){return custById(session.customerId)}
+function qrSvg(text){let h=2166136261;const rnd=()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return(h>>>0)/4294967295};
+ for(const ch of text)h=(h*16777619^ch.charCodeAt(0))>>>0;
+ const n=25,cell=8;let rects='';
+ const finder=(x,y)=>`<rect x="${x*cell}" y="${y*cell}" width="${7*cell}" height="${7*cell}" fill="#17202a"/><rect x="${(x+1)*cell}" y="${(y+1)*cell}" width="${5*cell}" height="${5*cell}" fill="#fff"/><rect x="${(x+2)*cell}" y="${(y+2)*cell}" width="${3*cell}" height="${3*cell}" fill="#17202a"/>`;
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){if((x<8&&y<8)||(x>n-9&&y<8)||(x<8&&y>n-9))continue;
+  if(rnd()>.52)rects+=`<rect x="${x*cell}" y="${y*cell}" width="${cell}" height="${cell}" fill="#17202a"/>`}
+ return `<svg width="${n*cell}" height="${n*cell}" role="img" aria-label="QR ${esc(text)}"><rect width="100%" height="100%" fill="#fff"/>${rects}${finder(0,0)}${finder(n-7,0)}${finder(0,n-7)}</svg>`}
+function barcodeHtml(text){let h=7,bars='';for(const ch of text)h=(h*31+ch.charCodeAt(0))>>>0;
+ for(let i=0;i<42;i++){h=(h*1103515245+12345)>>>0;const w=1+(h%4);bars+=`<i style="width:${w}px;opacity:${i%3?1:.25}"></i>`}
+ return `<div class="barcode">${bars}</div>`}
+function custView(){const t=myTenant(),c=curCust(),v=$('#view');
+ if(view==='memberships'){v.innerHTML=`<div class="grid" style="grid-template-columns:1fr">
+  ${myMemberships().map(m=>{const mt=tenant(m.tenantId);return `<button class="card" style="text-align:right;border-inline-start:6px solid ${mt.theme.brand}" onclick="switchMembership(${m.id})">
+   <div class="row"><span class="logo" style="background:${mt.theme.brand}">${esc(mt.theme.logo)}</span><b>${esc(mt.theme.brandName)}</b>
+   ${m.id===c.id?'<span class="badge ok">الحالية</span>':''}</div>
+   <div class="muted" style="margin-top:8px">${m.membership} — ${fmt(m.points)} نقطة = ${fmt(m.points*mt.points.value)} ر.س — ${fmt(m.stamps)} ختم</div></button>`}).join('')}</div>
+  <div style="height:12px"></div><button class="btn ghost small" onclick="logout()">تسجيل الخروج</button>`;return}
+ if(view==='wallet'){v.innerHTML=`<div class="grid" style="grid-template-columns:1fr">
+  ${t.services.points?metric('محفظة النقاط — '+esc(t.name),fmt(c.points)+' نقطة',fmt(c.points)+' × '+fmt(t.points.value)+' ر.س = '+fmt(c.points*t.points.value)+' ر.س',1)
+   :'<div class="card empty">نظام النقاط موقوف من الإدارة</div>'}
+  ${t.services.stamps?`<div class="card"><h3 style="margin-top:0">بطاقة الأختام</h3>
+   <div class="stamps">${Array.from({length:t.stamps.target},(_,i)=>`<div class="stamp ${i<(c.stamps%t.stamps.target||(c.stamps?t.stamps.target:0))?'filled':''}">${i<(c.stamps%t.stamps.target||(c.stamps?t.stamps.target:0))?'✓':i+1}</div>`).join('')}</div>
+   <span class="muted">${fmt(c.stamps)} ختم — الهدف ${t.stamps.target}</span></div>`:''}
+  <div class="card"><span class="muted">مستواك</span><div style="font-size:22px;font-weight:800">${tierOf(c)?.name||'أساسي'}</div>
+  <span class="muted">نقاط العمر ${fmt(c.lifetime)} — زيارات ${fmt(c.visits)}</span></div></div>`;return}
+ if(view==='rewards'){const rows=S.rewards.filter(r=>r.tenantId===t.id&&r.active&&t.services.rewards&&t.services[r.mode]);
+  v.innerHTML=`<div class="card">${rows.length?rows.map(r=>{const afford=r.mode==='points'?c.points>=r.cost:c.stamps>=r.cost;
+   const short=r.mode==='points'?r.cost-c.points:r.cost-c.stamps;
+   return `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--border);padding:13px 0">
+   <div>${rewardLabel(r)}<div class="muted">${afford?'متاحة الآن':'ينقصك '+fmt(short)+(r.mode==='points'?' نقطة':' ختم')}</div></div>
+   <button class="btn small" ${afford?'':'disabled'} onclick="custRedeem(${r.id})">استبدال</button></div>`}).join('')
+   :'<div class="empty">لا جوائز متاحة</div>'}
+  <h3>مكافآتي</h3>${S.redemptions.filter(r=>r.customerId===c.id).map(r=>`<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+   <span>${esc(S.rewards.find(x=>x.id===r.rewardId)?.name||'')}</span><b>${r.code}</b><span class="badge ok">${r.status==='available'?'متاحة':r.status}</span></div>`).join('')||'<div class="empty">لم تستبدل بعد</div>'}</div>`;return}
+ if(view==='card'){v.innerHTML=`<div class="card" style="text-align:center">
+  <div class="brand" style="justify-content:center"><span class="logo">${esc(t.theme.logo)}</span>${esc(t.theme.brandName)}</div>
+  <div style="height:14px"></div><span class="qrbox">${qrSvg(c.membership)}</span>
+  <div style="height:12px"></div>${barcodeHtml(c.membership)}
+  <div style="font-size:24px;font-weight:800;letter-spacing:2px;margin-top:8px">${c.membership}</div>
+  <div class="muted">${esc(c.name)} — اعرضها على الموظف في المحل${info('البطاقة الرقمية هي الأساس، والفيزيائية اختيارية بنفس الرمز')}</div></div>`;return}
+ if(view==='notifs'){const rows=S.notifications.filter(n=>n.customerId===c.id);
+  v.innerHTML=`<div class="card">${rows.length?rows.map(n=>`<div style="border-bottom:1px solid var(--border);padding:10px 0"><b>${esc(n.title)}</b><div class="muted">${esc(n.body)} — ${dateAr(n.at)}</div></div>`).join(''):'<div class="empty">لا إشعارات</div>'}</div>`;return}
+ if(view==='history'){v.innerHTML=`<div class="card">${txTable(S.tx.filter(x=>x.customerId===c.id).slice().reverse())}</div>`;return}
+}
+function switchMembership(id){const c=custById(id);session.customerId=id;session.tenantId=c.tenantId;
+ sessionStorage.setItem('loyaltySession',JSON.stringify(session));applyTheme(myTenant().theme);view='wallet';render()}
+function custRedeem(id){selCustomer=session.customerId;redeemReward(id)}
+/* ---------- إقلاع ---------- */
+if(session&&session.portal)enter();else showLogin();
+</script></body></html>
